@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HighlightHub - From Field to Feed</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/app/style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <main class="container">
+        <header>
+            <h1>Highlight<span>Hub</span></h1>
+            <p>Automatically convert landscape sports broadcasts into action-centered 9:16 portrait highlights.</p>
+        </header>
+
+        <section class="upload-section glass-panel">
+            <form id="upload-form">
+                <div class="drop-zone" id="drop-zone">
+                    <span class="upload-icon">📹</span>
+                    <p>Drag and drop a sports clip here, or click to browse</p>
+                    <input type="file" id="video-input" accept="video/mp4,video/quicktime,video/x-msvideo" hidden>
+                </div>
+                <button type="submit" id="submit-btn" disabled>Generate Highlight</button>
+            </form>
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Tracking the action... This may take a moment.</p>
+            </div>
+        </section>
+
+        <section class="results-section hidden" id="results">
+            <h2>Results</h2>
+            <div class="video-comparison">
+                <div class="video-card glass-panel landscape-card">
+                    <h3>Original Broadcast (16:9)</h3>
+                    <video id="original-video" controls></video>
+                </div>
+                
+                <div class="video-card glass-panel portrait-card">
+                    <h3>Social Highlight (9:16)</h3>
+                    <video id="processed-video" controls></video>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/app/script.js"></script>
+</body>
+</html>
