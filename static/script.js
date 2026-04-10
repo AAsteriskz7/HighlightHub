@@ -73,25 +73,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
 
-            if (response.ok) {
+            if (!response.ok) {
+                alert(`Error: ${data.error || 'Failed to process video'}`);
+                resetUI();
+                return;
+            }
+            
+            const jobId = data.job_id;
+            pollStatus(jobId);
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred during upload or processing.');
+            resetUI();
+        }
+    });
+
+    async function pollStatus(jobId) {
+        try {
+            const res = await fetch(`/status/${jobId}`);
+            if (!res.ok) {
+                console.error("Job not found.");
+                resetUI();
+                return;
+            }
+            const data = await res.json();
+            
+            if (data.status === 'completed') {
                 // UI State: Success
                 originalVideo.src = data.original_video_url;
                 processedVideo.src = data.processed_video_url;
                 
                 resultsSection.classList.remove('hidden');
-                
-                // Scroll to results
                 resultsSection.scrollIntoView({ behavior: 'smooth' });
+                resetUI();
+            } else if (data.status === 'failed') {
+                alert(`Error during processing: ${data.error}`);
+                resetUI();
             } else {
-                alert(`Error: ${data.error || 'Failed to process video'}`);
+                // Keep polling
+                setTimeout(() => pollStatus(jobId), 1500);
             }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('An error occurred during upload or processing.');
-        } finally {
-            // UI State: Reset
-            submitBtn.disabled = false;
-            loadingDiv.classList.add('hidden');
+        } catch (err) {
+            console.error(err);
+            resetUI();
         }
-    });
+    }
+
+    function resetUI() {
+        submitBtn.disabled = false;
+        loadingDiv.classList.add('hidden');
+    }
 });
