@@ -13,10 +13,20 @@ DEAD_ZONE_PCT = 0.08       # Ignore movement smaller than 8% of frame width
 MAX_VELOCITY_PCT = 0.03    # Camera can move at most 3% of frame width per detection
 CLUSTER_RADIUS_PCT = 0.20  # Players within 20% of frame width are considered one group
 
+# --- Output quality ---
+OUTPUT_WIDTH = 1080        # Standard 9:16 portrait width (TikTok/Reels/Shorts)
+OUTPUT_HEIGHT = 1920       # Standard 9:16 portrait height
+OUTPUT_BITRATE = "8M"      # High quality encoding bitrate
+
 def apply_smoothing(data):
     if not data: return []
     smoothed = gaussian_filter1d(data, sigma=GAUSSIAN_SIGMA)
     return [int(x) for x in smoothed]
+
+def sharpen_frame(frame):
+    """Apply a subtle unsharp mask to restore crispness lost from cropping."""
+    blurred = cv2.GaussianBlur(frame, (0, 0), sigmaX=3)
+    return cv2.addWeighted(frame, 1.4, blurred, -0.4, 0)
 
 def find_action_cluster(player_xs, frame_width):
     """Find the center of the densest cluster of players instead of averaging everyone.
@@ -103,7 +113,7 @@ def process_video(input_path, output_path):
     smoothed = apply_smoothing(crop_centers)
 
     temp_vid = os.path.join("videos", f"tmp_{uuid.uuid4().hex}.mp4")
-    out = cv2.VideoWriter(temp_vid, cv2.VideoWriter_fourcc(*'mp4v'), fps, (target_width, target_height))
+    out = cv2.VideoWriter(temp_vid, cv2.VideoWriter_fourcc(*'mp4v'), fps, (OUTPUT_WIDTH, OUTPUT_HEIGHT))
     if not out.isOpened():
         raise Exception(f"VideoWriter failed to open for {temp_vid}")
 
@@ -119,9 +129,13 @@ def process_video(input_path, output_path):
             tw = min(target_width, fw)
             l = max(0, min(sx - tw // 2, fw - tw))
             cropped = frame[:, l:l + tw]
-            # Force-resize to exact target dims so VideoWriter never gets a surprise
-            if cropped.shape[1] != target_width or cropped.shape[0] != target_height:
-                cropped = cv2.resize(cropped, (target_width, target_height))
+
+            # Upscale to standard 1080x1920 portrait using highest quality interpolation
+            cropped = cv2.resize(cropped, (OUTPUT_WIDTH, OUTPUT_HEIGHT), interpolation=cv2.INTER_LANCZOS4)
+
+            # Sharpen to counteract softness from the digital crop/zoom
+            cropped = sharpen_frame(cropped)
+
             out.write(cropped)
             frames_written += 1
         except Exception:
@@ -140,7 +154,7 @@ def process_video(input_path, output_path):
         orig = VideoFileClip(input_path)
         crop_clip = VideoFileClip(temp_vid)
         final = crop_clip.with_audio(orig.audio) if orig.audio else crop_clip
-        final.write_videofile(output_path, codec="libx264", audio_codec="aac", logger=None)
+        final.write_videofile(output_path, codec="libx264", audio_codec="aac", bitrate=OUTPUT_BITRATE, logger=None)
     finally:
         for c in [final, crop_clip, orig]:
             try:
