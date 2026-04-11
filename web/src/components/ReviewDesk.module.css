@@ -1,11 +1,11 @@
 .root {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  max-width: 100%;
-  margin-inline: auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  flex: 0 1 auto;
   box-sizing: border-box;
 }
 
@@ -28,18 +28,47 @@
   min-height: 0;
 }
 
+.topHeader {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--ui-pad-lg);
+  margin-bottom: var(--ui-pad-md);
+  border-bottom: 1px solid var(--ui-row-divider);
+}
+
+.homeBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap-sm);
+  padding: var(--ui-pad-sm) var(--ui-pad-md);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-inner);
+  border: 1px solid var(--glass-border-inner);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.homeBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.homeBtn span {
+  margin-top: -1px; /* Visual alignment for Jakarta */
+}
+
 .contentTrack {
-  /*
-   * Shared video height. Do not use container queries on an ancestor that also
-   * uses max-content / shrink-to-fit — that circular sizing collapses layout
-   * (paper-thin glass strips). Cap height from viewport instead.
-   */
   --review-video-h: min(
-    44vh,
-    32rem,
+    60vh,
+    42rem,
     max(
-      5rem,
-      calc((100dvw - var(--layout-center-gap) - 5rem) / (16 / 9 + 9 / 16))
+      8rem,
+      calc((100dvh - 10rem) * 0.65)
     )
   );
   display: flex;
@@ -121,7 +150,7 @@
 .toggleLabel {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--text);
   letter-spacing: 0.02em;
 }
 
@@ -131,21 +160,19 @@
   height: 1.5rem;
   border-radius: var(--radius-pill);
   border: var(--ui-border-hairline) solid var(--glass-border);
-  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  background: rgba(255, 255, 255, 0.08);
   cursor: pointer;
   padding: 0;
-  transition:
-    background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .switch:hover {
-  border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--glass-border));
+  border-color: var(--accent);
 }
 
 .switchOn {
-  background: color-mix(in srgb, var(--accent-primary) 32%, transparent);
-  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--glass-border));
+  background: rgba(74, 222, 128, 0.2);
+  border-color: var(--accent);
 }
 
 .switchKnob {
@@ -155,13 +182,13 @@
   width: calc(1.5rem - 8px);
   height: calc(1.5rem - 8px);
   border-radius: 50%;
-  background: var(--text-primary);
+  background: var(--text);
   transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .switchOn .switchKnob {
   transform: translateX(1.2rem);
-  background: var(--accent-primary);
+  background: var(--accent);
 }
 
 .videoShell {
@@ -174,25 +201,19 @@
   width: auto;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--bg-inset);
-  border: 1px solid color-mix(in srgb, var(--glass-border) 80%, transparent);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
 }
 
-.video169 .videoShell {
-  aspect-ratio: 16 / 9;
-}
-
-.video916 .videoShell {
-  aspect-ratio: 9 / 16;
-  max-width: 100%;
-}
+.video169 .videoShell { aspect-ratio: 16 / 9; }
+.video916 .videoShell { aspect-ratio: 9 / 16; max-width: 100%; }
 
 .video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: var(--bg-inset);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .cropOverlay {
@@ -209,19 +230,15 @@
   aspect-ratio: 9 / 16;
   width: auto;
   max-height: 100%;
-  border: 2px solid var(--accent-primary);
+  border: 2px solid var(--accent);
   background: transparent;
   border-radius: var(--radius-sm);
   animation: cropTrackSlide 5s ease-in-out infinite alternate;
 }
 
 @keyframes cropTrackSlide {
-  0% {
-    left: 3%;
-  }
-  100% {
-    left: 58%;
-  }
+  0% { left: 3%; }
+  100% { left: 58%; }
 }
 
 .deck {
@@ -247,25 +264,18 @@
   justify-content: center;
   border-radius: 50%;
   border: var(--ui-border-hairline) solid var(--glass-border);
-  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
   cursor: pointer;
-  transition:
-    background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }
 
 .playBtn:hover {
-  border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--glass-border));
-  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
-  color: var(--text-primary);
+  border-color: var(--accent);
+  background: rgba(74, 222, 128, 0.12);
 }
 
-.playBtn:active {
-  transform: scale(0.96);
-}
+.playBtn:active { transform: scale(0.96); }
 
 .timelineWrap {
   flex: 1;
@@ -285,12 +295,10 @@
   background: transparent;
 }
 
-.range:focus {
-  outline: none;
-}
+.range:focus { outline: none; }
 
 .range:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent-primary) 55%, transparent);
+  outline: 2px solid rgba(74, 222, 128, 0.55);
   outline-offset: 4px;
   border-radius: var(--radius-pill);
 }
@@ -301,8 +309,8 @@
   border: var(--ui-border-hairline) solid var(--glass-border);
   background: linear-gradient(
     to right,
-    var(--accent-primary) 0,
-    var(--accent-primary) var(--range-pct),
+    var(--accent) 0,
+    var(--accent) var(--range-pct),
     var(--glass-bg) var(--range-pct),
     var(--glass-bg) 100%
   );
@@ -315,14 +323,12 @@
   height: 14px;
   margin-top: -4px;
   border-radius: 50%;
-  background: var(--accent-primary);
-  border: 1px solid var(--text-inverse);
-  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  background: var(--accent);
+  border: 1px solid var(--bg);
+  transition: transform 0.3s ease;
 }
 
-.range:hover::-webkit-slider-thumb {
-  transform: scale(1.08);
-}
+.range:hover::-webkit-slider-thumb { transform: scale(1.08); }
 
 .range::-moz-range-track {
   height: 6px;
@@ -334,15 +340,15 @@
 .range::-moz-range-progress {
   height: 6px;
   border-radius: var(--radius-pill);
-  background: var(--accent-primary);
+  background: var(--accent);
 }
 
 .range::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent-primary);
-  border: 1px solid var(--text-inverse);
+  background: var(--accent);
+  border: 1px solid var(--bg);
 }
 
 .exportBtn {
@@ -352,23 +358,16 @@
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: var(--text-inverse);
-  background: var(--accent-primary);
-  border: 1px solid color-mix(in srgb, var(--text-inverse) 18%, transparent);
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition:
-    filter 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: filter 0.3s ease, transform 0.3s ease;
 }
 
-.exportBtn:hover {
-  filter: brightness(1.06);
-}
-
-.exportBtn:active {
-  transform: scale(0.98);
-}
+.exportBtn:hover { filter: brightness(1.1); }
+.exportBtn:active { transform: scale(0.98); }
 
 .placeholder {
   display: flex;

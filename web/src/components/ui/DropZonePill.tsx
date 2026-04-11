@@ -80,7 +80,10 @@ export function DropZonePill({
           <span className={styles.dropPillFileName}>{selectedVideo}</span>
         </div>
       ) : (
-        <Plus className={styles.plusIcon} size={22} strokeWidth={2} aria-hidden />
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text-muted)", fontSize: "0.9375rem", fontWeight: 600 }}>
+          <Plus className={styles.plusIcon} size={22} strokeWidth={2} aria-hidden />
+          <span>Drag the Video Here</span>
+        </div>
       )}
     </div>
   );

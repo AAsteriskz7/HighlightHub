@@ -63,6 +63,13 @@ export default function Home() {
     }, holdMs);
   }, []);
 
+  const handleReturnHome = useCallback(() => {
+    setSelectedClip(null);
+    setIsCompleted(false);
+    setIsProcessing(false);
+    setPipelineEstimatesReady(false);
+  }, []);
+
   const shellClass = [
     styles.shell,
     isProcessing || isCompleted ? styles.shellProcessing : "",
@@ -100,6 +107,7 @@ export default function Home() {
                   onExport={() => {
                     /* wire to export / GoFan when API exists */
                   }}
+                  onHome={handleReturnHome}
                 />
               </div>
             ) : (
@@ -152,7 +160,10 @@ export default function Home() {
         </div>
       </div>
 
-      <aside className={styles.rightRail} aria-label="Pipeline estimates">
+      <aside 
+        className={`${styles.rightRail} ${ (isDragging || selectedClip) && !isProcessing && !isCompleted ? styles.rightRailVisible : ""}`} 
+        aria-label="Pipeline estimates"
+      >
         <SidebarContainer className={styles.sidebarPanel}>
           <div className={styles.exportHeader}>
             <h2 className={styles.mediaBinLabel}>Pipeline Estimates</h2>

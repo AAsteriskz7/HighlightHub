@@ -17,7 +17,7 @@
   box-sizing: border-box;
   opacity: 0;
   transform: translateY(120%);
-  border-color: color-mix(in srgb, var(--accent-primary) 20%, var(--glass-border));
+  border-color: rgba(74, 222, 128, 0.2);
   transition:
     transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
     opacity 0.45s cubic-bezier(0.25, 0.8, 0.25, 1),
@@ -49,7 +49,7 @@
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.02em;
-  color: var(--text-primary);
+  color: var(--text);
   min-height: 2.5em;
 }
 

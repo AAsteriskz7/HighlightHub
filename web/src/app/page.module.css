@@ -1,6 +1,7 @@
 .shell {
   position: fixed;
   inset: 0;
+  background: transparent;
   overflow-x: hidden;
   overflow-y: hidden;
   padding: var(--layout-shell-margin);
@@ -19,7 +20,7 @@
 }
 
 .shell.shellProcessing .rightRail {
-  transform: translateX(150%);
+  transform: translateX(150%) !important;
 }
 
 .shell.shellProcessing .dock {
@@ -75,7 +76,12 @@
   gap: var(--layout-sidebar-inner-gap);
   overflow: hidden;
   transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform: translateX(110%); /* Hidden by default */
   will-change: transform;
+}
+
+.rightRailVisible {
+  transform: translateX(0) !important;
 }
 
 .sidebarPanel {
@@ -167,16 +173,17 @@
 }
 
 .stageReview {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 100;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--ui-pad-md);
+  padding: var(--ui-pad-lg);
   box-sizing: border-box;
+  background: transparent; /* Move down and let aurora show through */
+  overflow: hidden;
 }
 
 .shell.shellProcessing .stage {
@@ -225,7 +232,7 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: var(--ui-border-hairline) solid var(--glass-border);
-  background: var(--bg-inset);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .stageVideo {
@@ -242,9 +249,9 @@
   border-radius: var(--radius-sm);
   background: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--text-primary) 8%, var(--bg-base)) 0%,
-    color-mix(in srgb, var(--bg-glow-1) 22%, var(--bg-base)) 42%,
-    var(--bg-base) 100%
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(74, 222, 128, 0.04) 42%,
+    rgba(255, 255, 255, 0.02) 100%
   );
 }
 
@@ -266,9 +273,9 @@
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--accent-primary) 25%, transparent) 15%,
-    color-mix(in srgb, var(--accent-primary) 85%, transparent) 50%,
-    color-mix(in srgb, var(--accent-primary) 25%, transparent) 85%,
+    rgba(74, 222, 128, 0.25) 15%,
+    rgba(74, 222, 128, 0.85) 50%,
+    rgba(74, 222, 128, 0.25) 85%,
     transparent 100%
   );
   filter: blur(0.35px);

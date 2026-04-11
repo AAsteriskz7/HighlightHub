@@ -4,8 +4,8 @@
   gap: var(--ui-pad-sm);
   padding: var(--ui-pad-md);
   border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  border: var(--ui-border-hairline) solid var(--card-border-subtle);
+  background: var(--glass-bg-inner);
+  border: var(--ui-border-hairline) solid var(--glass-border-inner);
 }
 
 .label {
@@ -28,7 +28,7 @@
     Consolas,
     "Courier New",
     monospace;
-  color: var(--text-primary);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   word-break: break-word;
 }

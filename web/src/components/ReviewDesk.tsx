@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, ArrowLeft } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -15,15 +15,15 @@ export type ReviewDeskProps = {
   /** Same URL used for both panes until a real 9:16 asset exists. */
   videoSrc: string;
   onExport?: () => void;
+  onHome?: () => void;
 };
 
-export function ReviewDesk({ videoSrc, onExport }: ReviewDeskProps) {
+export function ReviewDesk({ videoSrc, onExport, onHome }: ReviewDeskProps) {
   const ref169 = useRef<HTMLVideoElement>(null);
   const ref916 = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState(0);
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [showCrop, setShowCrop] = useState(false);
   const scrubbingRef = useRef(false);
 
   const progressPct =
@@ -118,29 +118,24 @@ export function ReviewDesk({ videoSrc, onExport }: ReviewDeskProps) {
   return (
     <div className={styles.root}>
       <div className={`panel-glass ${styles.outerShell}`}>
+        <div className={styles.topHeader}>
+          <button 
+            type="button" 
+            className={styles.homeBtn}
+            onClick={() => onHome?.()}
+          >
+            <ArrowLeft size={18} strokeWidth={2.5} />
+            <span>Return home</span>
+          </button>
+        </div>
         <div className={styles.innerStack}>
           <div className={styles.contentTrack}>
             <div className={styles.sizingBlock}>
               <div className={styles.videoRow}>
                 <div className={`${styles.column} ${styles.video169}`}>
-                  <div className={`panel-glass ${styles.videoFrame}`}>
+                  <div className={`panel-glass-inner ${styles.videoFrame}`}>
                     <div className={styles.columnHeader}>
                       <h3 className={styles.columnTitle}>Raw Broadcast (16:9)</h3>
-                    </div>
-                    <div className={styles.toggleRow}>
-                      <span id="crop-toggle-label" className={styles.toggleLabel}>
-                        Show Tracking Window
-                      </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={showCrop}
-                        aria-labelledby="crop-toggle-label"
-                        className={`${styles.switch} ${showCrop ? styles.switchOn : ""}`}
-                        onClick={() => setShowCrop((v) => !v)}
-                      >
-                        <span className={styles.switchKnob} aria-hidden />
-                      </button>
                     </div>
                     <div className={styles.videoShell}>
                       <video
@@ -153,17 +148,12 @@ export function ReviewDesk({ videoSrc, onExport }: ReviewDeskProps) {
                         onLoadedMetadata={onMeta169}
                         onTimeUpdate={onTime169}
                       />
-                      {showCrop ? (
-                        <div className={styles.cropOverlay} aria-hidden>
-                          <div className={styles.cropWindow} />
-                        </div>
-                      ) : null}
                     </div>
                   </div>
                 </div>
 
                 <div className={`${styles.column} ${styles.video916}`}>
-                  <div className={`panel-glass ${styles.videoFrame}`}>
+                  <div className={`panel-glass-inner ${styles.videoFrame}`}>
                     <div className={styles.columnHeader}>
                       <h3 className={styles.columnTitle}>Social Cut (9:16)</h3>
                     </div>
@@ -181,7 +171,7 @@ export function ReviewDesk({ videoSrc, onExport }: ReviewDeskProps) {
                 </div>
               </div>
 
-              <div className={`panel-glass ${styles.deck}`}>
+              <div className={`panel-glass-inner ${styles.deck}`}>
                 <button
                   type="button"
                   className={styles.playBtn}
