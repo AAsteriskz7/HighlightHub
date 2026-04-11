@@ -1,0 +1,20 @@
+# Custom ByteTrack configuration optimized for sports ball tracking
+# Key changes from defaults:
+#   - track_high_thresh lowered from 0.25 to 0.15 for catching low-confidence ball detections
+#   - new_track_thresh lowered from 0.25 to 0.1 so faint ball detections still initialize tracks
+#   - track_buffer raised from 30 to 60 to survive longer occlusions (ball behind players)
+#   - match_thresh raised from 0.8 to 0.85 for tighter association in crowded scenes
+
+tracker_type: bytetrack
+
+# Detection thresholds
+track_high_thresh: 0.15    # First-pass association: include lower-confidence ball detections
+track_low_thresh: 0.05     # Second-pass association: rescue very faint detections
+new_track_thresh: 0.1      # Minimum confidence to start a new track
+
+# Track management
+track_buffer: 60           # Keep lost tracks alive for 60 frames (~2 sec at 30fps)
+match_thresh: 0.85         # IoU threshold for matching detections to existing tracks
+
+# Feature settings
+fuse_score: true           # Fuse detection confidence into IoU matching

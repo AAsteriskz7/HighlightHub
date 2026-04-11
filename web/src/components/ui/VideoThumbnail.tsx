@@ -40,11 +40,8 @@ export function VideoThumbnail({
 
   useEffect(() => {
     captureAttemptedRef.current = null;
-    if (!previewSrc) {
-      setPosterDataUrl(null);
-      return;
-    }
-    setPosterDataUrl(null);
+    const resetTimer = requestAnimationFrame(() => setPosterDataUrl(null));
+    return () => cancelAnimationFrame(resetTimer);
   }, [previewSrc]);
 
   const onEnter = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -63,7 +60,9 @@ export function VideoThumbnail({
   }, []);
 
   const previewSrcRef = useRef(previewSrc);
-  previewSrcRef.current = previewSrc;
+  useEffect(() => {
+    previewSrcRef.current = previewSrc;
+  }, [previewSrc]);
 
   const tryCapturePoster = useCallback((video: HTMLVideoElement) => {
     const src = previewSrcRef.current;

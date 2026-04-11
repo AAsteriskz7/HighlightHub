@@ -2,25 +2,29 @@
 
 :root {
   --accent: #4ade80;
-  --bg: #1a2215;
-  --text: #e8e8e8;
-  --text-muted: rgba(255, 255, 255, 0.45);
-  --aurora-a: rgba(74, 222, 128, 0.28);
-  --aurora-b: rgba(52, 211, 153, 0.24);
-  --aurora-c: rgba(16, 185, 129, 0.22);
-  --aurora-d: rgba(59, 130, 246, 0.16);
+  --accent-glow: rgba(74, 222, 128, 0.4);
+  --bg: #050505;
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.5);
+
+  /* Stadium Glow Tones */
+  --stadium-1: rgba(16, 24, 64, 0.4);  /* Deep Navy */
+  --stadium-2: rgba(4, 47, 46, 0.3);   /* Dark Teal */
+  --stadium-3: rgba(74, 222, 128, 0.08); /* Accent bloom */
 
   /* Outer panels — darker, more saturated */
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(15, 15, 15, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 32px;
 
-  /* Inner elements — lighter */
-  --glass-bg-inner: rgba(255, 255, 255, 0.08);
-  --glass-border-inner: rgba(255, 255, 255, 0.15);
 
-  --blur: 16px;
-  --radius-sm: 20px;
-  --radius-md: 32px;
+  /* Inner elements — higher contrast */
+  --glass-bg-inner: rgba(255, 255, 255, 0.04);
+  --glass-border-inner: rgba(255, 255, 255, 0.12);
+
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
   --radius-pill: 9999px;
 
   --ui-pad-sm: 0.5rem;
@@ -60,8 +64,6 @@
     10 10, crosshair;
 }
 
-
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html { height: 100%; }
@@ -70,53 +72,19 @@ body {
   position: relative;
   min-height: 100%;
   margin: 0;
-  background-color: var(--bg);
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--stadium-1) 0%, transparent 50%),
+    radial-gradient(circle at 100% 100%, var(--stadium-2) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, var(--stadium-3) 0%, transparent 80%);
+  background-attachment: fixed;
   color: var(--text);
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 400;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow: hidden;
   cursor: var(--cursor-dot);
-}
-
-.aurora-fixed-bg {
-  position: absolute;
-  inset: -30% -20%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(1200px 700px at 8% -12%, var(--aurora-a) 0%, transparent 62%),
-    radial-gradient(1050px 680px at 88% -18%, var(--aurora-b) 0%, transparent 64%),
-    radial-gradient(940px 620px at 52% 110%, var(--aurora-c) 0%, transparent 68%),
-    radial-gradient(44% 38% at 18% 28%, rgba(74, 222, 128, 0.12) 0%, transparent 68%),
-    radial-gradient(42% 36% at 82% 32%, rgba(110, 231, 183, 0.1) 0%, transparent 70%),
-    radial-gradient(48% 40% at 50% 84%, var(--aurora-d) 0%, transparent 72%);
-  filter: blur(26px) saturate(145%);
-  animation: aurora-float 20s ease-in-out infinite alternate;
-}
-
-.aurora-base-wash {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(8, 14, 10, 0.2) 0%, rgba(4, 7, 5, 0.28) 100%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 42%),
-    radial-gradient(125% 70% at 50% -20%, rgba(255, 255, 255, 0.07) 0%, transparent 55%);
-}
-
-@keyframes aurora-float {
-  0% {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02) rotate(-0.5deg);
-  }
-  50% {
-    transform: translate3d(2%, 1%, 0) scale(1.08) rotate(0.5deg);
-  }
-  100% {
-    transform: translate3d(0.75%, -2%, 0) scale(1.03) rotate(-0.25deg);
-  }
 }
 
 input[type="text"],
@@ -135,16 +103,17 @@ button, [type="button"], [type="submit"], [type="reset"],
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(var(--blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
 }
 
 .panel-glass-inner {
   background: var(--glass-bg-inner);
   border: 1px solid var(--glass-border-inner);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(var(--blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  backdrop-filter: blur(calc(var(--glass-blur) / 2));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) / 2));
 }
 
 a { color: inherit; text-decoration: none; }

@@ -3,6 +3,7 @@ export const MEDIA_DRAG_MIME = "application/x-highlighthub-media" as const;
 export type MediaDragPayload = {
   filename: string;
   streamUrl: string | null;
+  sourceId?: string;
 };
 
 export function parseDroppedMedia(dt: DataTransfer): MediaDragPayload | null {

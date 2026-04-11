@@ -48,7 +48,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--layout-sidebar-inner-gap);
+  overflow: hidden;
   transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
 }
 
 .center {
@@ -72,12 +74,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--layout-sidebar-inner-gap);
+  overflow: hidden;
   transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
   transform: translateX(110%); /* Hidden by default */
+  will-change: transform;
 }
 
 .rightRailVisible {
-  transform: none !important;
+  transform: translateX(0) !important;
 }
 
 .sidebarPanel {
@@ -85,14 +89,16 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .leftRail .sidebarPanel {
+  overflow: hidden;
   min-height: 0;
 }
 
 .sidebarPanel.mediaBinPanel {
-  min-height: 0;
+  overflow: hidden;
 }
 
 .mediaBinSection {
@@ -214,7 +220,7 @@
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
   }
 }
 
@@ -297,8 +303,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--layout-dock-stack);
-  padding-top: 0.5rem;
+  padding-top: var(--layout-section-gap);
   transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
 }
 
 .dockDrop,
@@ -307,9 +314,212 @@
   max-width: 100%;
 }
 
-.divider {
-  height: 1px;
-  background: var(--ui-row-divider);
-  margin: var(--ui-gap-sm) 0;
+/* ── Manual Editing Overlay ── */
+
+.keyframeOverlay {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.keyframeOverlay g {
+  pointer-events: auto;
+}
+
+.editBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  z-index: 6;
+}
+
+.editPlayBtn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.editPlayBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.editScrubber {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+.editScrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1px solid #000;
+}
+
+.editScrubber::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1px solid #000;
+}
+
+.editTime {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.editKfBadge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(74, 222, 128, 0.15);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: var(--accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.editClearBtn {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.editClearBtn:hover {
+  background: rgba(255, 60, 60, 0.3);
+  border-color: rgba(255, 60, 60, 0.5);
+}
+
+.editHint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.75);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
+  animation: hintPulse 3s ease-in-out infinite;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ── Processed Videos Gallery ── */
+
+.galleryWrap {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-lg);
+  padding: var(--ui-pad-md);
+  box-sizing: border-box;
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.galleryTitle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--ui-pad-md);
+}
+
+.galleryCard {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.galleryCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.galleryVideo {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+
+.galleryMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.galleryName {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gallerySize {
+  font-size: 0.6rem;
+  color: var(--text-muted);
 }

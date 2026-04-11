@@ -5,22 +5,7 @@ import { LinearProgress } from "@/components/ui/LinearProgress";
 import { PanelGlass } from "@/components/ui/PanelGlass";
 import styles from "./TelemetryPill.module.css";
 
-const READOUT_MESSAGES = [
-  "Extracting frame data...",
-  "Detecting subject vector...",
-  "Applying 9:16 crop window...",
-  "Finalizing render...",
-] as const;
 
-const DURATION_MS = 8000;
-const MESSAGE_INTERVAL_MS = 2000;
-
-function formatEta(secondsRemaining: number): string {
-  const s = Math.max(0, Math.min(5999, Math.ceil(secondsRemaining)));
-  const mm = Math.floor(s / 60);
-  const ss = s % 60;
-  return `ETA: ${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-}
 
 export type TelemetryPillProps = {
   active: boolean;
@@ -30,11 +15,14 @@ export type TelemetryPillProps = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  "pending": "Queueing process...",
-  "processing": "AI detecting subjects...",
-  "rendering": "Applying 9:16 crop...",
-  "completed": "Highlight ready!",
-  "failed": "Processing failed."
+  "pending":        "Queueing process...",
+  "processing":     "AI detecting subjects...",
+  "tracking":       "AI detecting subjects...",
+  "smoothing":      "Smoothing camera path...",
+  "rendering":      "Applying 9:16 crop...",
+  "merging audio":  "Merging audio...",
+  "completed":      "Highlight ready!",
+  "failed":         "Processing failed.",
 };
 
 export function TelemetryPill({ 
@@ -46,13 +34,15 @@ export function TelemetryPill({
   const [slideVisible, setSlideVisible] = useState(false);
   const completeFiredRef = useRef(false);
   const onRunCompleteRef = useRef(onRunComplete);
-  onRunCompleteRef.current = onRunComplete;
+  useEffect(() => {
+    onRunCompleteRef.current = onRunComplete;
+  }, [onRunComplete]);
 
   useEffect(() => {
     if (!active) {
-      setSlideVisible(false);
+      const resetTimer = requestAnimationFrame(() => setSlideVisible(false));
       completeFiredRef.current = false;
-      return;
+      return () => cancelAnimationFrame(resetTimer);
     }
     const slideTimer = requestAnimationFrame(() => setSlideVisible(true));
     return () => cancelAnimationFrame(slideTimer);
