@@ -163,3 +163,15 @@
 2026-04-11 12:14:28,294 [INFO]   > processing: 0.0%
 2026-04-11 12:14:28,313 [INFO] Video: 1280x720 @ 30.0fps, 296 frames | Crop width: 405px
 2026-04-11 12:14:28,313 [INFO] Pass 1: Running YOLO detection with ByteTrack at imgsz=1280...
+2026-04-11 12:21:02,077 [INFO]   > tracking: 25.1%
+2026-04-11 12:21:59,665 [INFO] Pass 1 complete: 210 frames processed, ball detected in 12 (5.7%)
+2026-04-11 12:21:59,665 [INFO] Pass 2: Applying velocity cap and Gaussian smoothing...
+2026-04-11 12:21:59,666 [INFO] Pass 3: Rendering cropped portrait video...
+2026-04-11 12:22:19,897 [INFO] Rendered 210 frames to temp file.
+2026-04-11 12:22:19,897 [INFO] FFmpeg merge: C:\Users\avsad\Storage\Programming\Projects\hh\HighlightHub\venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe -y -i videos\tmp_5ec828f1ec3443eda64d8918b520b884.mp4 -i BasketballVids\basketball_20260321_Shot_dunk_made_gamc587f2bd47_Mt_Edgecumbe_High_School_vs_Barrow_High_School.mp4 -c:v libx264 -pix_fmt yuv420p -profile:v main -level 4.0 -crf 18 -preset veryfast -c:a aac -map 0:v:0 -map 1:a:0? -shortest -movflags +faststart videos/processed\basketball_20260321_Shot_dunk_made_gamc587f2bd47_Mt_Edgecumbe_High_School_vs_Barrow_High_School_9x16.mp4
+2026-04-11 12:22:23,146 [INFO] Pipeline complete: videos/processed\basketball_20260321_Shot_dunk_made_gamc587f2bd47_Mt_Edgecumbe_High_School_vs_Barrow_High_School_9x16.mp4
+2026-04-11 12:22:23,151 [INFO] [15/38] Starting: football_20251129_Pass_59yd_Int_gam958f3b0b7b_Chico_High_School_vs_Foothill_High_School_-_Palo_Cedro.mp4
+2026-04-11 12:22:23,152 [INFO] Detected sport: football | Profile: {'gaussian_sigma': 25, 'dead_zone_pct': 0.08, 'max_velocity_pct': 0.03, 'cluster_radius_pct': 0.2, 'look_ahead_factor': 0.12, 'ball_conf_thresh': 0.15}
+2026-04-11 12:22:23,152 [INFO]   > processing: 0.0%
+2026-04-11 12:22:23,220 [INFO] Video: 1920x1080 @ 25.0fps, 775 frames | Crop width: 607px
+2026-04-11 12:22:23,220 [INFO] Pass 1: Running YOLO detection with ByteTrack at imgsz=1280...

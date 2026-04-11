@@ -174,8 +174,6 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           ref={ref169}
                           className={styles.video}
                           src={rawSrc}
-                          autoPlay
-                          muted
                           playsInline
                           preload="auto"
                           onLoadedMetadata={onMeta169}
@@ -196,8 +194,6 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           ref={ref916}
                           className={styles.video}
                           src={videoSrc}
-                          autoPlay
-                          muted
                           playsInline
                           preload="auto"
                           onError={(e) => console.error("Social Cut Playback Error:", (e.target as HTMLVideoElement).error)}
@@ -218,8 +214,6 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                     ref={ref169}
                     className={styles.bgVideo}
                     src={rawSrc}
-                    autoPlay
-                    muted
                     playsInline
                     preload="auto"
                     onLoadedMetadata={onMeta169}
@@ -230,8 +224,6 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                       ref={ref916}
                       className={styles.video}
                       src={videoSrc}
-                      autoPlay
-                      muted
                       playsInline
                       preload="auto"
                     />
