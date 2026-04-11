@@ -26,6 +26,8 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
   const [duration, setDuration] = useState(0);
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [viewMode, setViewMode] = useState<"side" | "overlay">("side");
+  const [overlayOpacity, setOverlayOpacity] = useState(0.5);
   const scrubbingRef = useRef(false);
 
   const progressPct =
@@ -129,37 +131,89 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
             <ArrowLeft size={18} strokeWidth={2.5} />
             <span>Return home</span>
           </button>
+
+          <div style={{ flex: 1 }} />
+
+          <div className={styles.viewSwitcher}>
+            <button
+              className={`${styles.viewBtn} ${viewMode === "side" ? styles.viewBtnActive : ""}`}
+              onClick={() => setViewMode("side")}
+            >
+              Side-by-Side
+            </button>
+            <button
+              className={`${styles.viewBtn} ${viewMode === "overlay" ? styles.viewBtnActive : ""}`}
+              onClick={() => setViewMode("overlay")}
+            >
+              Overlay View
+            </button>
+          </div>
         </div>
         <div className={styles.innerStack}>
           <div className={styles.contentTrack}>
             <div className={styles.sizingBlock}>
-              <div className={styles.videoRow}>
-                <div className={`${styles.column} ${styles.video169}`}>
-                  <div className={`panel-glass-inner ${styles.videoFrame}`}>
-                    <div className={styles.columnHeader}>
-                      <h3 className={styles.columnTitle}>Raw Broadcast (16:9)</h3>
+              {viewMode === "side" ? (
+                <div className={styles.videoRow}>
+                  <div className={`${styles.column} ${styles.video169}`}>
+                    <div className={`panel-glass-inner ${styles.videoFrame}`}>
+                      <div className={styles.columnHeader}>
+                        <h3 className={styles.columnTitle}>Raw Broadcast</h3>
+                      </div>
+                      <div className={styles.videoShell}>
+                        <video
+                          ref={ref169}
+                          className={styles.video}
+                          src={rawSrc}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          onLoadedMetadata={onMeta169}
+                          onTimeUpdate={onTime169}
+                        />
+                      </div>
                     </div>
-                    <div className={styles.videoShell}>
-                      <video
-                        ref={ref169}
-                        className={styles.video}
-                        src={rawSrc}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        onLoadedMetadata={onMeta169}
-                        onTimeUpdate={onTime169}
-                      />
+                  </div>
+
+                  <div className={`${styles.column} ${styles.video916}`}>
+                    <div className={`panel-glass-inner ${styles.videoFrame}`}>
+                      <div className={styles.columnHeader}>
+                        <h3 className={styles.columnTitle}>Social Cut</h3>
+                      </div>
+                      <div className={styles.videoShell}>
+                        <div className={styles.phoneChassis}>
+                          <video
+                            ref={ref916}
+                            className={styles.video}
+                            src={videoSrc}
+                            muted
+                            playsInline
+                            preload="metadata"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-
-                <div className={`${styles.column} ${styles.video916}`}>
-                  <div className={`panel-glass-inner ${styles.videoFrame}`}>
-                    <div className={styles.columnHeader}>
-                      <h3 className={styles.columnTitle}>Social Cut (9:16)</h3>
-                    </div>
-                    <div className={styles.videoShell}>
+              ) : (
+                <div 
+                  className={styles.overlayStage}
+                  style={{ 
+                    "--bg-opacity": 1 - overlayOpacity,
+                    "--fg-opacity": 1
+                  } as CSSProperties}
+                >
+                  <video
+                    ref={ref169}
+                    className={styles.bgVideo}
+                    src={rawSrc}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={onMeta169}
+                    onTimeUpdate={onTime169}
+                  />
+                  <div className={styles.fgVideoContainer} style={{ opacity: overlayOpacity }}>
+                    <div className={styles.phoneChassis}>
                       <video
                         ref={ref916}
                         className={styles.video}
@@ -171,7 +225,7 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               <div className={`panel-glass-inner ${styles.deck}`}>
                 <button
@@ -208,6 +262,21 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
                     onTouchEnd={onRangeUp}
                   />
                 </div>
+
+                {viewMode === "overlay" && (
+                  <div className={styles.opacityControl}>
+                    <span className={styles.opacityLabel}>Overlay</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value={overlayOpacity}
+                      onChange={(e) => setOverlayOpacity(parseFloat(e.target.value))}
+                      className={styles.range}
+                    />
+                  </div>
+                )}
 
                 <button
                   type="button"

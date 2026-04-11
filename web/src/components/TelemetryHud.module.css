@@ -1,0 +1,76 @@
+.hudOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+  color: var(--accent);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-shadow: 0 0 10px var(--accent-glow);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.topRegion {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.dataPoint {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 4px 8px;
+  border-radius: 4px;
+  border-left: 2px solid var(--accent);
+}
+
+.label {
+  opacity: 0.6;
+  font-size: 0.7rem;
+}
+
+.value {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.logRegion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 60%;
+}
+
+.logLine {
+  font-size: 0.65rem;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+  animation: logFadeIn 0.3s ease-out;
+}
+
+.timestamp {
+  opacity: 0.4;
+}
+
+@keyframes logFadeIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 0.9; transform: translateX(0); }
+}
+
+.cornerMarker {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--accent);
+  opacity: 0.5;
+}
+
+.topLeft { top: 1rem; left: 1rem; border-right: none; border-bottom: none; }
+.topRight { top: 1rem; right: 1rem; border-left: none; border-bottom: none; }
+.bottomLeft { bottom: 1rem; left: 1rem; border-right: none; border-top: none; }
+.bottomRight { bottom: 1rem; right: 1rem; border-left: none; border-top: none; }

@@ -11,6 +11,7 @@ import {
   SidebarContainer,
 } from "@/components/ui";
 import type { MediaDragPayload } from "@/lib/mediaDragPayload";
+import { TelemetryHud } from "@/components/TelemetryHud";
 import styles from "./page.module.css";
 
 const PIPELINE_ESTIMATE_DELAY_MS = 600;
@@ -260,6 +261,7 @@ export default function Home() {
                   )}
                   {isProcessing ? (
                     <div className={styles.scannerOverlay} aria-hidden>
+                      <TelemetryHud active={isProcessing && !scanSettled} />
                       <div
                         className={`${styles.scannerLine} ${scanSettled ? styles.scannerLineComplete : ""}`}
                       />

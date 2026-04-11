@@ -30,11 +30,14 @@ export type TelemetryPillProps = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  "pending": "Queueing process...",
-  "processing": "AI detecting subjects...",
-  "rendering": "Applying 9:16 crop...",
-  "completed": "Highlight ready!",
-  "failed": "Processing failed."
+  "pending":        "Queueing process...",
+  "processing":     "AI detecting subjects...",
+  "tracking":       "AI detecting subjects...",
+  "smoothing":      "Smoothing camera path...",
+  "rendering":      "Applying 9:16 crop...",
+  "merging audio":  "Merging audio...",
+  "completed":      "Highlight ready!",
+  "failed":         "Processing failed.",
 };
 
 export function TelemetryPill({ 
