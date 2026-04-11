@@ -3,6 +3,6 @@ uvicorn
 python-multipart
 ultralytics
 opencv-python
-moviepy
 numpy
 scipy
+imageio-ffmpeg

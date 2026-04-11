@@ -198,8 +198,9 @@ export default function Home() {
     .join(" ");
 
   return (
+    <>
+    <BackgroundParticles />
     <div className={shellClass}>
-      <BackgroundParticles />
       <aside className={styles.leftRail} aria-label="Media">
         <SidebarContainer
           className={`${styles.sidebarPanel} ${styles.mediaBinPanel}`}
@@ -340,5 +341,6 @@ export default function Home() {
         onRunComplete={handleTelemetryComplete}
       />
     </div>
+    </>
   );
 }

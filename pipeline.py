@@ -16,14 +16,35 @@ Key improvements over the baseline:
 import cv2
 import numpy as np
 import os
+import shutil
+import subprocess
 import uuid
 import time
 import logging
 from ultralytics import YOLO
-from moviepy import VideoFileClip
 from scipy.ndimage import gaussian_filter1d
 
 logger = logging.getLogger("uvicorn.error")
+
+
+def _find_ffmpeg() -> str:
+    """Locate the FFmpeg binary: system PATH first, then imageio-ffmpeg bundle."""
+    sys_ffmpeg = shutil.which("ffmpeg")
+    if sys_ffmpeg:
+        return sys_ffmpeg
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        pass
+    raise RuntimeError(
+        "FFmpeg not found. Install it via your system package manager or "
+        "`pip install imageio-ffmpeg`."
+    )
+
+
+FFMPEG_BIN = _find_ffmpeg()
+logger.info(f"Using FFmpeg: {FFMPEG_BIN}")
 
 # ─── Model ────────────────────────────────────────────────────────────────────
 MODEL = YOLO("yolov8m.pt")
@@ -456,30 +477,35 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
 
     logger.info(f"Rendered {frames_written} frames to temp file.")
 
-    # ── Merge audio ──────────────────────────────────────────────────────
+    # ── Merge audio via FFmpeg (-c:v copy = no re-encode, ~10× faster) ──
     if progress_callback:
         progress_callback(95, "merging audio")
 
-    orig, crop_clip, final = None, None, None
     try:
-        orig = VideoFileClip(input_path)
-        crop_clip = VideoFileClip(temp_vid)
-        final = crop_clip.with_audio(orig.audio) if orig.audio else crop_clip
-        final.write_videofile(
+        cmd = [
+            FFMPEG_BIN, "-y",
+            "-i", temp_vid,       # Input 1: silent cropped video
+            "-i", input_path,     # Input 2: original (for audio)
+            "-c:v", "copy",       # Copy video stream — no re-encode
+            "-c:a", "aac",
+            "-map", "0:v:0",      # Video from input 1
+            "-map", "1:a:0?",     # Audio from input 2 (? = optional, won't fail if no audio)
+            "-shortest",
+            "-movflags", "+faststart",
             output_path,
-            codec="libx264",
-            audio_codec="aac",
-            bitrate=OUTPUT_BITRATE,
-            logger=None,
+        ]
+        logger.info(f"FFmpeg merge: {' '.join(cmd)}")
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=120,
         )
+        if result.returncode != 0:
+            logger.error(f"FFmpeg stderr: {result.stderr}")
+            raise RuntimeError(f"FFmpeg exited with code {result.returncode}")
     finally:
-        for c in [final, crop_clip, orig]:
-            try:
-                if c:
-                    c.close()
-            except Exception:
-                pass
-        time.sleep(0.5)
+        time.sleep(0.3)
         if os.path.exists(temp_vid):
             os.remove(temp_vid)
 
