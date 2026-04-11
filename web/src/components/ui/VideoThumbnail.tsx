@@ -63,7 +63,9 @@ export function VideoThumbnail({
   }, []);
 
   const previewSrcRef = useRef(previewSrc);
-  previewSrcRef.current = previewSrc;
+  useEffect(() => {
+    previewSrcRef.current = previewSrc;
+  }, [previewSrc]);
 
   const tryCapturePoster = useCallback((video: HTMLVideoElement) => {
     const src = previewSrcRef.current;

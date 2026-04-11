@@ -38,6 +38,8 @@ async def get_raw_video(path: str):
 
 
 def process_video_background(job_id: str, raw_path: str, processed_path: str, user_keyframes: list = None):
+    import time as _time
+    start = _time.time()
     try:
         def progress_cb(prog: float, status: str):
             jobs[job_id]["progress"] = round(prog, 1)
@@ -47,6 +49,7 @@ def process_video_background(job_id: str, raw_path: str, processed_path: str, us
 
         jobs[job_id]["status"] = "completed"
         jobs[job_id]["progress"] = 100
+        jobs[job_id]["processing_time_s"] = round(_time.time() - start, 1)
     except Exception as e:
         logger.error(f"Error processing job {job_id}: {e}")
         jobs[job_id]["status"] = "failed"

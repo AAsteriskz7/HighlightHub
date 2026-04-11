@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import type { MediaDragPayload } from "@/lib/mediaDragPayload";
 import { TelemetryHud } from "@/components/TelemetryHud";
+import { BackgroundParticles } from "@/components/BackgroundParticles";
 import styles from "./page.module.css";
 
 const PIPELINE_ESTIMATE_DELAY_MS = 600;
@@ -29,6 +30,7 @@ export default function Home() {
   const [status, setStatus] = useState<string>("pending");
   const [progress, setProgress] = useState<number>(0);
   const [processedVideoUrl, setProcessedVideoUrl] = useState<string | null>(null);
+  const [processingTimeSec, setProcessingTimeSec] = useState<number | null>(null);
 
   const focusExitTimerRef = useRef<number | null>(null);
   const pipelineEstimateTimerRef = useRef<number | null>(null);
@@ -69,6 +71,7 @@ export default function Home() {
 
         if (data.status === "completed") {
           setProcessedVideoUrl(`${BACKEND_URL}${data.output_path || ""}`);
+          if (data.processing_time_s != null) setProcessingTimeSec(data.processing_time_s);
           // Wait a bit before showing the completion screen to allow the UI scanner to settle
           setTimeout(() => {
             setIsProcessing(false);
@@ -183,6 +186,7 @@ export default function Home() {
     setProgress(0);
     setStatus("pending");
     setProcessedVideoUrl(null);
+    setProcessingTimeSec(null);
     setUserKeyframes([]);
   }, []);
 
@@ -195,6 +199,7 @@ export default function Home() {
 
   return (
     <div className={shellClass}>
+      <BackgroundParticles />
       <aside className={styles.leftRail} aria-label="Media">
         <SidebarContainer
           className={`${styles.sidebarPanel} ${styles.mediaBinPanel}`}
@@ -221,6 +226,7 @@ export default function Home() {
                 <ReviewDesk
                   videoSrc={processedVideoUrl || selectedClip.streamUrl}
                   rawSrc={selectedClip.streamUrl}
+                  processingTimeSec={processingTimeSec ?? undefined}
                   onExport={() => {
                     /* wire to export / GoFan when API exists */
                   }}
@@ -304,7 +310,7 @@ export default function Home() {
                 <MetricCard
                   label="Est. Processing Time"
                   value={
-                    pipelineEstimatesReady ? "12.4s" : "--"
+                    pipelineEstimatesReady ? "2–15 min" : "--"
                   }
                 />
                 <MetricCard

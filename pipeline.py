@@ -305,6 +305,11 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
         ball_detected_count = 0
         total_processed = 0
 
+        # Immediately show the bar has started (YOLO can take 30+ seconds to
+        # reach frame 30, so without this the bar looks frozen at 0%)
+        if progress_callback:
+            progress_callback(2, "tracking")
+
         for frame_idx, r in enumerate(results):
             # ── Extract detections ───────────────────────────────────────
             ball_detections = []
@@ -356,9 +361,9 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
             frame_targets.append(target)
             total_processed += 1
 
-            # Report progress (Pass 1 is ~40% of total)
-            if progress_callback and frame_idx % 30 == 0:
-                prog = (frame_idx / total_frames) * 40
+            # Report progress (Pass 1 is ~40% of total; starts at 2% so bar moves immediately)
+            if progress_callback and frame_idx % 10 == 0:
+                prog = 2 + (frame_idx / total_frames) * 38
                 progress_callback(min(prog, 39.9), "tracking")
 
         ball_pct = (ball_detected_count / max(total_processed, 1)) * 100

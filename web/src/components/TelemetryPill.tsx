@@ -49,7 +49,9 @@ export function TelemetryPill({
   const [slideVisible, setSlideVisible] = useState(false);
   const completeFiredRef = useRef(false);
   const onRunCompleteRef = useRef(onRunComplete);
-  onRunCompleteRef.current = onRunComplete;
+  useEffect(() => {
+    onRunCompleteRef.current = onRunComplete;
+  }, [onRunComplete]);
 
   useEffect(() => {
     if (!active) {

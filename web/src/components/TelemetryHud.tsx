@@ -28,7 +28,12 @@ const LOG_MESSAGES = [
 export function TelemetryHud({ active }: TelemetryHudProps) {
   const [logs, setLogs] = useState<string[]>([]);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const [mounted, setMounted] = useState(false);
   const logContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!active) {
@@ -57,7 +62,7 @@ export function TelemetryHud({ active }: TelemetryHudProps) {
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active || !mounted) return null;
 
   return (
     <div className={styles.hudOverlay}>

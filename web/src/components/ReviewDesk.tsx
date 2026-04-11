@@ -16,11 +16,13 @@ export type ReviewDeskProps = {
   videoSrc: string;
   /** The original 16:9 broadcast URL. */
   rawSrc: string;
+  /** Actual backend processing duration in seconds, shown in the header. */
+  processingTimeSec?: number;
   onExport?: () => void;
   onHome?: () => void;
 };
 
-export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskProps) {
+export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHome }: ReviewDeskProps) {
   const ref169 = useRef<HTMLVideoElement>(null);
   const ref916 = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState(0);
@@ -134,6 +136,14 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
 
           <div style={{ flex: 1 }} />
 
+          {processingTimeSec != null && (
+            <span className={styles.timeBadge}>
+              Processed in {processingTimeSec >= 60
+                ? `${Math.floor(processingTimeSec / 60)}m ${Math.round(processingTimeSec % 60)}s`
+                : `${processingTimeSec}s`}
+            </span>
+          )}
+
           <div className={styles.viewSwitcher}>
             <button
               className={`${styles.viewBtn} ${viewMode === "side" ? styles.viewBtnActive : ""}`}
@@ -180,16 +190,14 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
                         <h3 className={styles.columnTitle}>Social Cut</h3>
                       </div>
                       <div className={styles.videoShell}>
-                        <div className={styles.phoneChassis}>
-                          <video
-                            ref={ref916}
-                            className={styles.video}
-                            src={videoSrc}
-                            muted
-                            playsInline
-                            preload="metadata"
-                          />
-                        </div>
+                        <video
+                          ref={ref916}
+                          className={styles.video}
+                          src={videoSrc}
+                          muted
+                          playsInline
+                          preload="auto"
+                        />
                       </div>
                     </div>
                   </div>
@@ -213,16 +221,14 @@ export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskPro
                     onTimeUpdate={onTime169}
                   />
                   <div className={styles.fgVideoContainer} style={{ opacity: overlayOpacity }}>
-                    <div className={styles.phoneChassis}>
-                      <video
-                        ref={ref916}
-                        className={styles.video}
-                        src={videoSrc}
-                        muted
-                        playsInline
-                        preload="metadata"
-                      />
-                    </div>
+                    <video
+                      ref={ref916}
+                      className={styles.video}
+                      src={videoSrc}
+                      muted
+                      playsInline
+                      preload="auto"
+                    />
                   </div>
                 </div>
               )}

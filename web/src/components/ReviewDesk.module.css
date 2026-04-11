@@ -91,9 +91,9 @@
 .videoRow {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: flex-start;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: center;
   gap: var(--layout-center-gap);
   max-width: 100%;
 }
@@ -138,6 +138,20 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.timeBadge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.25);
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-right: var(--ui-gap-md);
 }
 
 .viewSwitcher {
@@ -227,12 +241,15 @@
   width: auto;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.03);
+  background: #000;
   border: 1px solid var(--glass-border);
 }
 
 .video169 .videoShell { aspect-ratio: 16 / 9; }
-.video916 .videoShell { aspect-ratio: 9 / 16; max-width: 100%; }
+/* Portrait shell: height-driven, width follows aspect ratio */
+.video916 .videoShell {
+  aspect-ratio: 9 / 16;
+}
 
 .video {
   display: block;
@@ -272,36 +289,11 @@
   z-index: 2;
   transition: opacity 0.3s ease;
   opacity: var(--fg-opacity, 1);
-}
-
-/* ── Phone Chassis ── */
-.phoneChassis {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 3rem; /* Deep rounding */
-  border: 12px solid #1a1a1a;
-  box-shadow: 
-    0 0 0 2px #333,
-    0 30px 60px rgba(0,0,0,0.8),
-    inset 0 0 10px rgba(255,255,255,0.1);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  background: black;
+  border: 2px solid rgba(255, 255, 255, 0.15);
 }
 
-.phoneChassis::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40%;
-  height: 25px;
-  background: #1a1a1a;
-  border-bottom-left-radius: 15px;
-  border-bottom-right-radius: 15px;
-  z-index: 10;
-}
 
 .opacityControl {
   display: flex;
