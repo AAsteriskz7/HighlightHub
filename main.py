@@ -37,13 +37,13 @@ async def get_raw_video(path: str):
     return FileResponse(full_path)
 
 
-def process_video_background(job_id: str, raw_path: str, processed_path: str):
+def process_video_background(job_id: str, raw_path: str, processed_path: str, user_keyframes: list = None):
     try:
         def progress_cb(prog: float, status: str):
             jobs[job_id]["progress"] = round(prog, 1)
             jobs[job_id]["status"] = status
 
-        process_video(raw_path, processed_path, progress_callback=progress_cb)
+        process_video(raw_path, processed_path, progress_callback=progress_cb, user_keyframes=user_keyframes)
 
         jobs[job_id]["status"] = "completed"
         jobs[job_id]["progress"] = 100
@@ -55,6 +55,7 @@ def process_video_background(job_id: str, raw_path: str, processed_path: str):
 
 class ConvertRequest(BaseModel):
     input_path: str
+    keyframes: list[dict] = []
 
 
 @app.post("/convert")
@@ -77,7 +78,7 @@ async def convert_video(request: ConvertRequest, background_tasks: BackgroundTas
         "output_path": f"/videos/processed/{job_id}{ext}",
     }
 
-    background_tasks.add_task(process_video_background, job_id, raw_path, proc_path)
+    background_tasks.add_task(process_video_background, job_id, raw_path, proc_path, request.keyframes)
     return {"status": "success", "job_id": job_id}
 
 

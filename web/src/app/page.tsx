@@ -22,6 +22,7 @@ export default function Home() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [scanSettled, setScanSettled] = useState(false);
   const [pipelineEstimatesReady, setPipelineEstimatesReady] = useState(false);
+  const [userKeyframes, setUserKeyframes] = useState<{time: number, x: number, y: number}[]>([]);
 
   const [jobId, setJobId] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("pending");
@@ -30,8 +31,24 @@ export default function Home() {
 
   const focusExitTimerRef = useRef<number | null>(null);
   const pipelineEstimateTimerRef = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const BACKEND_URL = "http://localhost:8000";
+
+  useEffect(() => {
+    if (selectedClip && !isProcessing && !isCompleted) {
+      if (pipelineEstimateTimerRef.current) clearTimeout(pipelineEstimateTimerRef.current);
+      pipelineEstimateTimerRef.current = window.setTimeout(() => {
+        setPipelineEstimatesReady(true);
+      }, PIPELINE_ESTIMATE_DELAY_MS);
+    } else {
+      setPipelineEstimatesReady(false);
+      if (pipelineEstimateTimerRef.current) clearTimeout(pipelineEstimateTimerRef.current);
+    }
+    return () => {
+      if (pipelineEstimateTimerRef.current) clearTimeout(pipelineEstimateTimerRef.current);
+    };
+  }, [selectedClip, isProcessing, isCompleted]);
 
   // Polling for job status
   useEffect(() => {
@@ -84,6 +101,24 @@ export default function Home() {
   const handleVideoDrop = useCallback((clip: MediaDragPayload) => {
     setSelectedClip(clip);
     setIsCompleted(false);
+    setUserKeyframes([]);
+  }, []);
+
+  const handleVideoClick = useCallback((e: React.MouseEvent<HTMLVideoElement>) => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const rect = video.getBoundingClientRect();
+    // Calculate click position relative to the video element's CSS width/height
+    const clientX = e.clientX - rect.left;
+    const clientY = e.clientY - rect.top;
+
+    // Convert to actual video coordinates
+    const x = (clientX / rect.width) * video.videoWidth;
+    const y = (clientY / rect.height) * video.videoHeight;
+    const time = video.currentTime;
+
+    setUserKeyframes(prev => [...prev, { time, x, y }]);
   }, []);
 
   const handleStartProcessing = useCallback(async () => {
@@ -110,7 +145,10 @@ export default function Home() {
       const res = await fetch(`${BACKEND_URL}/convert`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input_path: inputPath }),
+        body: JSON.stringify({ 
+          input_path: inputPath,
+          keyframes: userKeyframes
+        }),
       });
 
       if (!res.ok) throw new Error("Backend conversion failed to start");
@@ -121,7 +159,7 @@ export default function Home() {
       setIsProcessing(false);
       alert("Could not start processing. Is the backend running at " + BACKEND_URL + "?");
     }
-  }, [selectedClip]);
+  }, [selectedClip, userKeyframes]);
 
   const handleTelemetryComplete = useCallback(() => {
     setScanSettled(true);
@@ -144,6 +182,7 @@ export default function Home() {
     setProgress(0);
     setStatus("pending");
     setProcessedVideoUrl(null);
+    setUserKeyframes([]);
   }, []);
 
   const shellClass = [
@@ -195,16 +234,27 @@ export default function Home() {
               >
                 <div className={styles.stageClipFrame}>
                   {selectedClip.streamUrl ? (
-                    <video
-                      className={styles.stageVideo}
-                      src={selectedClip.streamUrl}
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      autoPlay={isProcessing}
-                      aria-label="Clip preview"
-                    />
+                    <>
+                      <video
+                        ref={videoRef}
+                        className={styles.stageVideo}
+                        src={selectedClip.streamUrl}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        autoPlay={isProcessing}
+                        aria-label="Clip preview"
+                        onClick={!isProcessing ? handleVideoClick : undefined}
+                        style={{ cursor: !isProcessing ? 'crosshair' : 'default' }}
+                      />
+                      {userKeyframes.length > 0 && !isProcessing && (
+                         <div style={{ position: 'absolute', top: '20px', right: '20px', background: 'rgba(0,0,0,0.85)', color: 'white', padding: '6px 12px', borderRadius: '4px', fontSize: '14px', zIndex: 10, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                           Manual Keyframes: {userKeyframes.length}
+                           <button onClick={(e) => { e.stopPropagation(); setUserKeyframes([]); }} style={{ cursor: 'pointer', background: 'white', color: 'black', border: 'none', borderRadius: '4px', padding: '4px 8px', fontWeight: 'bold' }}>Clear</button>
+                         </div>
+                      )}
+                    </>
                   ) : (
                     <div className={styles.stageClipPlaceholder} aria-hidden />
                   )}
