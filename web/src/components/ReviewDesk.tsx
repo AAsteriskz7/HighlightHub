@@ -174,9 +174,10 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           ref={ref169}
                           className={styles.video}
                           src={rawSrc}
+                          autoPlay
                           muted
                           playsInline
-                          preload="metadata"
+                          preload="auto"
                           onLoadedMetadata={onMeta169}
                           onTimeUpdate={onTime169}
                         />
@@ -194,6 +195,7 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           ref={ref916}
                           className={styles.video}
                           src={videoSrc}
+                          autoPlay
                           muted
                           playsInline
                           preload="auto"
@@ -214,9 +216,10 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                     ref={ref169}
                     className={styles.bgVideo}
                     src={rawSrc}
+                    autoPlay
                     muted
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     onLoadedMetadata={onMeta169}
                     onTimeUpdate={onTime169}
                   />
@@ -225,6 +228,7 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                       ref={ref916}
                       className={styles.video}
                       src={videoSrc}
+                      autoPlay
                       muted
                       playsInline
                       preload="auto"
