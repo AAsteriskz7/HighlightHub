@@ -1,21 +1,18 @@
 import cv2, numpy as np, os, uuid, time
 from ultralytics import YOLO
 from moviepy import VideoFileClip
+from scipy.ndimage import gaussian_filter1d
 
 MODEL = YOLO('yolov8m.pt')
 DETECTION_CLASSES = [0, 32]
 FRAME_SKIP = 5
 
-def apply_kalman_filter(data):
+def apply_smoothing(data):
     if not data: return []
-    smoothed, x_est, p_est, q, r = [], data[0], 1.0, 0.05, 0.5
-    for z in data:
-        p_pred = p_est + q
-        k = p_pred / (p_pred + r)
-        x_est = x_est + k * (z - x_est)
-        p_est = (1 - k) * p_pred
-        smoothed.append(int(x_est))
-    return smoothed
+    # Gaussian filter gives incredibly smooth, professional camera movements (look-ahead)
+    # sigma=15 means it smooths over roughly +/- 30 frames (about 1 second of action)
+    smoothed = gaussian_filter1d(data, sigma=15)
+    return [int(x) for x in smoothed]
 
 def process_video(input_path, output_path):
     cap = cv2.VideoCapture(input_path)
@@ -45,7 +42,7 @@ def process_video(input_path, output_path):
             if pk is not None and nk is not None:
                 last = int(detected_centers[pk] + (i - pk) / (nk - pk) * (detected_centers[nk] - detected_centers[pk]))
         crop_centers.append(last)
-    smoothed = apply_kalman_filter(crop_centers)
+    smoothed = apply_smoothing(crop_centers)
 
     temp_vid = os.path.join("videos", f"tmp_{uuid.uuid4().hex}.mp4")
     out = cv2.VideoWriter(temp_vid, cv2.VideoWriter_fourcc(*'mp4v'), fps, (target_width, target_height))
