@@ -192,7 +192,7 @@
 }
 
 .stageLoadedPanel {
-  width: min(78%, 34rem);
+  width: min(94%, 56rem);
   max-width: 100%;
   max-height: 100%;
   padding: var(--ui-pad-md);
@@ -209,7 +209,7 @@
 }
 
 .shell.shellProcessing .stageLoadedPanel {
-  width: min(82%, 40rem);
+  width: min(88%, 52rem);
   transform: none;
 }
 

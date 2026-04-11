@@ -11,15 +11,7 @@
   overflow-y: auto;
   padding: var(--media-thumb-bleed);
   box-sizing: border-box;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
-
-.root::-webkit-scrollbar { width: 3px; }
-.root::-webkit-scrollbar-track { background: transparent; }
-.root::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: var(--radius-pill); }
-.root::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
 .loading {
   display: flex;

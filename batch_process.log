@@ -175,3 +175,18 @@
 2026-04-11 12:22:23,152 [INFO]   > processing: 0.0%
 2026-04-11 12:22:23,220 [INFO] Video: 1920x1080 @ 25.0fps, 775 frames | Crop width: 607px
 2026-04-11 12:22:23,220 [INFO] Pass 1: Running YOLO detection with ByteTrack at imgsz=1280...
+2026-04-11 12:37:07,867 [INFO]   > tracking: 25.0%
+2026-04-11 12:37:25,085 [INFO]   > tracking: 25.5%
+2026-04-11 12:45:01,196 [INFO] Pass 1 complete: 750 frames processed, ball detected in 452 (60.3%)
+2026-04-11 12:45:01,197 [INFO] Pass 2: Applying velocity cap and Gaussian smoothing...
+2026-04-11 12:45:01,199 [INFO] Pass 3: Rendering cropped portrait video...
+2026-04-11 12:45:09,009 [INFO]   > rendering: 50.0%
+2026-04-11 12:45:45,539 [INFO]   > rendering: 75.0%
+2026-04-11 12:46:14,896 [INFO] Rendered 750 frames to temp file.
+2026-04-11 12:46:14,897 [INFO] FFmpeg merge: C:\Users\avsad\Storage\Programming\Projects\hh\HighlightHub\venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe -y -i videos\tmp_bc9e6bf140864581aec09e70f426c348.mp4 -i FootballVids\football_20251129_Pass_59yd_Int_gam958f3b0b7b_Chico_High_School_vs_Foothill_High_School_-_Palo_Cedro.mp4 -c:v libx264 -pix_fmt yuv420p -profile:v main -level 4.0 -crf 18 -preset veryfast -c:a aac -map 0:v:0 -map 1:a:0? -shortest -movflags +faststart videos/processed\football_20251129_Pass_59yd_Int_gam958f3b0b7b_Chico_High_School_vs_Foothill_High_School_-_Palo_Cedro_9x16.mp4
+2026-04-11 12:46:27,689 [INFO] Pipeline complete: videos/processed\football_20251129_Pass_59yd_Int_gam958f3b0b7b_Chico_High_School_vs_Foothill_High_School_-_Palo_Cedro_9x16.mp4
+2026-04-11 12:46:27,696 [INFO] [16/38] Starting: football_20251129_Pass_77yd_Int_gamfa17aad651_Cascade_Christian_High_School_vs_Burns_High_School.mp4
+2026-04-11 12:46:27,696 [INFO] Detected sport: football | Profile: {'gaussian_sigma': 25, 'dead_zone_pct': 0.08, 'max_velocity_pct': 0.03, 'cluster_radius_pct': 0.2, 'look_ahead_factor': 0.12, 'ball_conf_thresh': 0.15}
+2026-04-11 12:46:27,696 [INFO]   > processing: 0.0%
+2026-04-11 12:46:27,717 [INFO] Video: 1280x720 @ 30.0fps, 990 frames | Crop width: 405px
+2026-04-11 12:46:27,717 [INFO] Pass 1: Running YOLO detection with ByteTrack at imgsz=1280...
