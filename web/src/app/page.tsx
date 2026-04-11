@@ -16,16 +16,61 @@ import styles from "./page.module.css";
 const PIPELINE_ESTIMATE_DELAY_MS = 600;
 
 export default function Home() {
-  const [selectedClip, setSelectedClip] = useState<MediaDragPayload | null>(
-    null,
-  );
-  const [pipelineEstimatesReady, setPipelineEstimatesReady] = useState(false);
+  const [selectedClip, setSelectedClip] = useState<MediaDragPayload | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [scanSettled, setScanSettled] = useState(false);
+  const [pipelineEstimatesReady, setPipelineEstimatesReady] = useState(false);
+
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>("pending");
+  const [progress, setProgress] = useState<number>(0);
+  const [processedVideoUrl, setProcessedVideoUrl] = useState<string | null>(null);
+
   const focusExitTimerRef = useRef<number | null>(null);
   const pipelineEstimateTimerRef = useRef<number | null>(null);
+
+  const BACKEND_URL = "http://localhost:8000";
+
+  // Polling for job status
+  useEffect(() => {
+    if (!jobId || !isProcessing) return;
+
+    let timer: NodeJS.Timeout;
+    const poll = async () => {
+      try {
+        const res = await fetch(`${BACKEND_URL}/status/${jobId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        setStatus(data.status);
+        if (data.progress !== undefined) {
+          setProgress(data.progress);
+        }
+
+        if (data.status === "completed") {
+          setProcessedVideoUrl(`${BACKEND_URL}${data.output_path || ""}`);
+          // Wait a bit before showing the completion screen to allow the UI scanner to settle
+          setTimeout(() => {
+            setIsProcessing(false);
+            setIsCompleted(true);
+          }, 1000);
+        } else if (data.status === "failed") {
+          setIsProcessing(false);
+          alert("Processing failed: " + (data.error || "unknown error"));
+        } else {
+          timer = setTimeout(poll, 1000);
+        }
+      } catch (err) {
+        console.error("Polling error:", err);
+        timer = setTimeout(poll, 2000);
+      }
+    };
+
+    poll();
+    return () => clearTimeout(timer);
+  }, [jobId, isProcessing]);
 
   useEffect(() => {
     return () => {
@@ -41,15 +86,42 @@ export default function Home() {
     setIsCompleted(false);
   }, []);
 
-  const handleStartProcessing = useCallback(() => {
+  const handleStartProcessing = useCallback(async () => {
+    if (!selectedClip?.streamUrl) return;
+
     if (focusExitTimerRef.current) {
       clearTimeout(focusExitTimerRef.current);
       focusExitTimerRef.current = null;
     }
+
     setIsProcessing(true);
     setIsCompleted(false);
     setScanSettled(false);
-  }, []);
+    setProgress(0);
+    setStatus("pending");
+
+    try {
+      // Resolve the local path from the streamUrl parameters
+      const urlParams = new URL(selectedClip.streamUrl, "http://x").searchParams;
+      const folder = urlParams.get("folder");
+      const filename = urlParams.get("file");
+      const inputPath = `${folder}/${filename}`;
+
+      const res = await fetch(`${BACKEND_URL}/convert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input_path: inputPath }),
+      });
+
+      if (!res.ok) throw new Error("Backend conversion failed to start");
+      const data = await res.json();
+      setJobId(data.job_id);
+    } catch (err) {
+      console.error("Start processing error:", err);
+      setIsProcessing(false);
+      alert("Could not start processing. Is the backend running at " + BACKEND_URL + "?");
+    }
+  }, [selectedClip]);
 
   const handleTelemetryComplete = useCallback(() => {
     setScanSettled(true);
@@ -68,6 +140,10 @@ export default function Home() {
     setIsCompleted(false);
     setIsProcessing(false);
     setPipelineEstimatesReady(false);
+    setJobId(null);
+    setProgress(0);
+    setStatus("pending");
+    setProcessedVideoUrl(null);
   }, []);
 
   const shellClass = [
@@ -103,7 +179,8 @@ export default function Home() {
             isCompleted && selectedClip.streamUrl ? (
               <div className={styles.stageReview} role="region" aria-label="Review desk">
                 <ReviewDesk
-                  videoSrc={selectedClip.streamUrl}
+                  videoSrc={processedVideoUrl || selectedClip.streamUrl}
+                  rawSrc={selectedClip.streamUrl}
                   onExport={() => {
                     /* wire to export / GoFan when API exists */
                   }}
@@ -200,6 +277,8 @@ export default function Home() {
 
       <TelemetryPill
         active={isProcessing}
+        progress={progress}
+        status={status}
         onRunComplete={handleTelemetryComplete}
       />
     </div>

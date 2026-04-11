@@ -51,7 +51,8 @@ def find_action_cluster(player_xs, frame_width):
 
     return best_center
 
-def process_video(input_path, output_path):
+def process_video(input_path, output_path, progress_callback=None):
+    if progress_callback: progress_callback(0, "processing")
     cap = cv2.VideoCapture(input_path)
     width, height = int(cap.get(3)), int(cap.get(4))
     fps, total_frames = cap.get(5), int(cap.get(7))
@@ -61,7 +62,7 @@ def process_video(input_path, output_path):
     max_velocity = int(width * MAX_VELOCITY_PCT)
 
     # --- First pass: YOLO tracking ---
-    results = MODEL.track(source=input_path, stream=True, persist=True, verbose=True, classes=DETECTION_CLASSES, vid_stride=FRAME_SKIP)
+    results = MODEL.track(source=input_path, stream=True, persist=True, verbose=False, classes=DETECTION_CLASSES, vid_stride=FRAME_SKIP)
     detected_centers = {}
     for i, r in enumerate(results):
         ball_x, players = None, []
@@ -79,44 +80,49 @@ def process_video(input_path, output_path):
             target = cluster_center if cluster_center is not None else width // 2
 
         detected_centers[i * FRAME_SKIP] = target
+        
+        # Report progress: Tracking is ~40% of the total time
+        if progress_callback:
+            prog = (i * FRAME_SKIP / total_frames) * 40
+            progress_callback(prog, "processing")
+
     cap.release()
 
     # --- Interpolate + dead zone + velocity cap ---
     crop_centers = []
     sorted_keys = sorted(detected_centers.keys())
-    current = detected_centers.get(sorted_keys[0], width // 2)
-
-    for i in range(total_frames):
-        # Get the raw target for this frame (detected or interpolated)
-        if i in detected_centers:
-            raw_target = detected_centers[i]
-        else:
-            pk = max((k for k in sorted_keys if k <= i), default=None)
-            nk = min((k for k in sorted_keys if k > i), default=None)
-            if pk is not None and nk is not None:
-                raw_target = int(detected_centers[pk] + (i - pk) / (nk - pk) * (detected_centers[nk] - detected_centers[pk]))
+    if not sorted_keys:
+        # Fallback if no detections
+        crop_centers = [width // 2] * total_frames
+    else:
+        current = detected_centers.get(sorted_keys[0], width // 2)
+        for i in range(total_frames):
+            if i in detected_centers:
+                raw_target = detected_centers[i]
             else:
-                raw_target = current
+                pk = max((k for k in sorted_keys if k <= i), default=None)
+                nk = min((k for k in sorted_keys if k > i), default=None)
+                if pk is not None and nk is not None:
+                    raw_target = int(detected_centers[pk] + (i - pk) / (nk - pk) * (detected_centers[nk] - detected_centers[pk]))
+                else:
+                    raw_target = current
 
-        # Dead zone: only move if the target shifted significantly
-        if abs(raw_target - current) < dead_zone:
+            if abs(raw_target - current) < dead_zone:
+                crop_centers.append(current)
+                continue
+
+            delta = raw_target - current
+            if abs(delta) > max_velocity:
+                delta = max_velocity if delta > 0 else -max_velocity
+            current += delta
             crop_centers.append(current)
-            continue
-
-        # Velocity cap: limit how fast the camera pans per frame
-        delta = raw_target - current
-        if abs(delta) > max_velocity:
-            delta = max_velocity if delta > 0 else -max_velocity
-        current += delta
-        crop_centers.append(current)
 
     smoothed = apply_smoothing(crop_centers)
 
+    if progress_callback: progress_callback(45, "rendering")
     temp_vid = os.path.join("videos", f"tmp_{uuid.uuid4().hex}.mp4")
     out = cv2.VideoWriter(temp_vid, cv2.VideoWriter_fourcc(*'mp4v'), fps, (OUTPUT_WIDTH, OUTPUT_HEIGHT))
-    if not out.isOpened():
-        raise Exception(f"VideoWriter failed to open for {temp_vid}")
-
+    
     cap = cv2.VideoCapture(input_path)
     frames_written = 0
     for idx, sx in enumerate(smoothed):
@@ -125,21 +131,19 @@ def process_video(input_path, output_path):
             break
         try:
             fh, fw = frame.shape[:2]
-            # Clamp target_width to actual frame width (handles weird edge frames)
             tw = min(target_width, fw)
             l = max(0, min(sx - tw // 2, fw - tw))
             cropped = frame[:, l:l + tw]
-
-            # Upscale to standard 1080x1920 portrait using highest quality interpolation
             cropped = cv2.resize(cropped, (OUTPUT_WIDTH, OUTPUT_HEIGHT), interpolation=cv2.INTER_LANCZOS4)
-
-            # Sharpen to counteract softness from the digital crop/zoom
             cropped = sharpen_frame(cropped)
-
             out.write(cropped)
             frames_written += 1
+            
+            # Report progress: Rendering is ~50% of the total time
+            if progress_callback and idx % 10 == 0:
+                prog = 45 + (idx / total_frames) * 50
+                progress_callback(prog, "rendering")
         except Exception:
-            # Skip any single bad frame rather than crashing the whole job
             continue
     cap.release()
     out.release()

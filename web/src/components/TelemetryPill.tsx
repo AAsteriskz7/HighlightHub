@@ -24,17 +24,26 @@ function formatEta(secondsRemaining: number): string {
 
 export type TelemetryPillProps = {
   active: boolean;
-  /** Fires once when the ~8s progress run reaches 100%. */
+  progress?: number;
+  status?: string;
   onRunComplete?: () => void;
 };
 
-export function TelemetryPill({ active, onRunComplete }: TelemetryPillProps) {
+const STATUS_LABELS: Record<string, string> = {
+  "pending": "Queueing process...",
+  "processing": "AI detecting subjects...",
+  "rendering": "Applying 9:16 crop...",
+  "completed": "Highlight ready!",
+  "failed": "Processing failed."
+};
+
+export function TelemetryPill({ 
+  active, 
+  progress = 0, 
+  status = "pending",
+  onRunComplete 
+}: TelemetryPillProps) {
   const [slideVisible, setSlideVisible] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [etaLabel, setEtaLabel] = useState(formatEta(8));
-  const [readoutIndex, setReadoutIndex] = useState(0);
-  const [phaseComplete, setPhaseComplete] = useState(false);
-  const rafRef = useRef<number>(0);
   const completeFiredRef = useRef(false);
   const onRunCompleteRef = useRef(onRunComplete);
   onRunCompleteRef.current = onRunComplete;
@@ -42,56 +51,23 @@ export function TelemetryPill({ active, onRunComplete }: TelemetryPillProps) {
   useEffect(() => {
     if (!active) {
       setSlideVisible(false);
-      setProgress(0);
-      setEtaLabel(formatEta(8));
-      setReadoutIndex(0);
-      setPhaseComplete(false);
       completeFiredRef.current = false;
       return;
     }
-
     const slideTimer = requestAnimationFrame(() => setSlideVisible(true));
-
-    const start = performance.now();
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / DURATION_MS);
-      setProgress(t * 100);
-      setEtaLabel(formatEta((1 - t) * (DURATION_MS / 1000)));
-      if (t >= 1) {
-        setProgress(100);
-        setPhaseComplete(true);
-        setEtaLabel(formatEta(0));
-        if (!completeFiredRef.current) {
-          completeFiredRef.current = true;
-          onRunCompleteRef.current?.();
-        }
-        return;
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(slideTimer);
-      cancelAnimationFrame(rafRef.current);
-    };
+    return () => cancelAnimationFrame(slideTimer);
   }, [active]);
 
   useEffect(() => {
-    if (!active || phaseComplete) return;
-    const id = window.setInterval(() => {
-      setReadoutIndex((i) => (i + 1) % READOUT_MESSAGES.length);
-    }, MESSAGE_INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [active, phaseComplete]);
+    if (active && progress >= 100 && !completeFiredRef.current) {
+      completeFiredRef.current = true;
+      onRunCompleteRef.current?.();
+    }
+  }, [active, progress]);
 
   if (!active) return null;
 
-  const readout = phaseComplete
-    ? READOUT_MESSAGES[READOUT_MESSAGES.length - 1]
-    : READOUT_MESSAGES[readoutIndex];
-
+  const readout = STATUS_LABELS[status] || "Processing...";
   const shellClass = [styles.shell, slideVisible ? styles.shellVisible : ""]
     .filter(Boolean)
     .join(" ");
@@ -111,7 +87,7 @@ export function TelemetryPill({ active, onRunComplete }: TelemetryPillProps) {
         />
         <div className={styles.metaRow}>
           <p className={styles.readout}>{readout}</p>
-          <span className={styles.etaMeta}>{etaLabel}</span>
+          <span className={styles.etaMeta}>{Math.round(progress)}%</span>
         </div>
       </PanelGlass>
     </div>

@@ -12,13 +12,15 @@ import {
 import styles from "./ReviewDesk.module.css";
 
 export type ReviewDeskProps = {
-  /** Same URL used for both panes until a real 9:16 asset exists. */
+  /** The 9:16 processed highlight URL. */
   videoSrc: string;
+  /** The original 16:9 broadcast URL. */
+  rawSrc: string;
   onExport?: () => void;
   onHome?: () => void;
 };
 
-export function ReviewDesk({ videoSrc, onExport, onHome }: ReviewDeskProps) {
+export function ReviewDesk({ videoSrc, rawSrc, onExport, onHome }: ReviewDeskProps) {
   const ref169 = useRef<HTMLVideoElement>(null);
   const ref916 = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState(0);
@@ -141,7 +143,7 @@ export function ReviewDesk({ videoSrc, onExport, onHome }: ReviewDeskProps) {
                       <video
                         ref={ref169}
                         className={styles.video}
-                        src={videoSrc}
+                        src={rawSrc}
                         muted
                         playsInline
                         preload="metadata"

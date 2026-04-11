@@ -1,7 +1,9 @@
-import os, shutil, uuid, logging
-from fastapi import FastAPI, File, UploadFile, BackgroundTasks
+import os, uuid, logging
+from fastapi import FastAPI, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from pipeline import process_video
 
 logging.basicConfig(level=logging.INFO)
@@ -9,37 +11,79 @@ logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="HighlightHub API")
 
+# Allow the Next.js frontend to talk to this backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 os.makedirs("videos/raw", exist_ok=True)
 os.makedirs("videos/processed", exist_ok=True)
-jobs = {}
+jobs: dict[str, dict] = {}
 
-@app.get("/")
-async def root():
-    return RedirectResponse(url="/app/index.html")
-
-app.mount("/app", StaticFiles(directory="static", html=True), name="frontend")
+# Serve processed videos as static files
 app.mount("/videos", StaticFiles(directory="videos"), name="videos")
 
-def process_video_background(job_id, raw_path, processed_path):
+
+@app.get("/raw-video")
+async def get_raw_video(path: str):
+    """Proxy local video files so the frontend can stream them."""
+    full_path = os.path.abspath(path)
+    if not os.path.exists(full_path):
+        return JSONResponse(status_code=404, content={"error": "File not found"})
+    return FileResponse(full_path)
+
+
+def process_video_background(job_id: str, raw_path: str, processed_path: str):
     try:
-        jobs[job_id]["status"] = "processing"
-        process_video(raw_path, processed_path)
+        def progress_cb(prog: float, status: str):
+            jobs[job_id]["progress"] = round(prog, 1)
+            jobs[job_id]["status"] = status
+
+        process_video(raw_path, processed_path, progress_callback=progress_cb)
+
         jobs[job_id]["status"] = "completed"
+        jobs[job_id]["progress"] = 100
     except Exception as e:
+        logger.error(f"Error processing job {job_id}: {e}")
         jobs[job_id]["status"] = "failed"
         jobs[job_id]["error"] = str(e)
 
+
+class ConvertRequest(BaseModel):
+    input_path: str
+
+
 @app.post("/convert")
-async def convert_video(file: UploadFile = File(...), background_tasks: BackgroundTasks = None):
+async def convert_video(request: ConvertRequest, background_tasks: BackgroundTasks):
+    raw_path = os.path.abspath(request.input_path)
+
+    if not os.path.exists(raw_path):
+        return JSONResponse(
+            status_code=404,
+            content={"error": f"File not found: {request.input_path}"},
+        )
+
     job_id = str(uuid.uuid4())
-    ext = os.path.splitext(file.filename)[1]
-    raw_path, proc_path = f"videos/raw/{job_id}{ext}", f"videos/processed/{job_id}{ext}"
-    with open(raw_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-    jobs[job_id] = {"status": "pending", "original_video_url": f"/videos/raw/{job_id}{ext}", "processed_video_url": f"/videos/processed/{job_id}{ext}"}
+    ext = os.path.splitext(raw_path)[1]
+    proc_path = f"videos/processed/{job_id}{ext}"
+
+    jobs[job_id] = {
+        "status": "pending",
+        "progress": 0,
+        "output_path": f"/videos/processed/{job_id}{ext}",
+    }
+
     background_tasks.add_task(process_video_background, job_id, raw_path, proc_path)
     return {"status": "success", "job_id": job_id}
 
+
 @app.get("/status/{job_id}")
 async def get_status(job_id: str):
-    return jobs.get(job_id, JSONResponse(status_code=404, content={"error": "Not found"}))
+    job = jobs.get(job_id)
+    if job is None:
+        return JSONResponse(status_code=404, content={"error": "Job not found"})
+    return job
