@@ -1,0 +1,7 @@
+__pycache__/
+venv/
+*.pt
+videos/raw/
+videos/processed/
+*.mp4
+.DS_Store

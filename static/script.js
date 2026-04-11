@@ -2,126 +2,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('video-input');
     const submitBtn = document.getElementById('submit-btn');
-    const uploadForm = document.getElementById('upload-form');
-    const loadingDiv = document.getElementById('loading');
-    const resultsSection = document.getElementById('results');
-    const originalVideo = document.getElementById('original-video');
-    const processedVideo = document.getElementById('processed-video');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    const origVid = document.getElementById('original-video');
+    const procVid = document.getElementById('processed-video');
 
-    let selectedFile = null;
+    dropZone.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => { 
+        if (e.target.files[0]) { 
+            window.selectedFile = e.target.files[0]; 
+            dropZone.innerHTML = `✅ ${window.selectedFile.name}`; 
+            submitBtn.disabled = false; 
+        }
+    };
 
-    // Handle drag and drop
-    dropZone.addEventListener('dragover', (e) => {
+    document.getElementById('upload-form').onsubmit = async (e) => {
         e.preventDefault();
-        dropZone.classList.add('dragover');
-    });
+        loading.classList.remove('hidden');
+        results.classList.add('hidden');
+        let fd = new FormData(); fd.append('file', window.selectedFile);
+        let res = await fetch('/convert', { method: 'POST', body: fd });
+        let data = await res.json();
+        poll(data.job_id);
+    };
 
-    dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('dragover');
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-        
-        if (e.dataTransfer.files.length) {
-            handleFileSelect(e.dataTransfer.files[0]);
-        }
-    });
-
-    // Handle click to browse
-    dropZone.addEventListener('click', () => {
-        fileInput.click();
-    });
-
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) {
-            handleFileSelect(e.target.files[0]);
-        }
-    });
-
-    function handleFileSelect(file) {
-        if (!file.type.startsWith('video/')) {
-            alert('Please select a valid video file.');
-            return;
-        }
-        
-        selectedFile = file;
-        dropZone.innerHTML = `<span class="upload-icon">✅</span><p>Selected: ${file.name}</p>`;
-        submitBtn.disabled = false;
-    }
-
-    // Handle form submission
-    uploadForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        if (!selectedFile) return;
-
-        // UI State: Loading
-        submitBtn.disabled = true;
-        loadingDiv.classList.remove('hidden');
-        resultsSection.classList.add('hidden');
-
-        try {
-            const formData = new FormData();
-            formData.append('file', selectedFile);
-
-            const response = await fetch('/convert', {
-                method: 'POST',
-                body: formData
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                alert(`Error: ${data.error || 'Failed to process video'}`);
-                resetUI();
-                return;
-            }
-            
-            const jobId = data.job_id;
-            pollStatus(jobId);
-
-        } catch (error) {
-            console.error('Error:', error);
-            alert('An error occurred during upload or processing.');
-            resetUI();
-        }
-    });
-
-    async function pollStatus(jobId) {
-        try {
-            const res = await fetch(`/status/${jobId}`);
-            if (!res.ok) {
-                console.error("Job not found.");
-                resetUI();
-                return;
-            }
-            const data = await res.json();
-            
-            if (data.status === 'completed') {
-                // UI State: Success
-                originalVideo.src = data.original_video_url;
-                processedVideo.src = data.processed_video_url;
-                
-                resultsSection.classList.remove('hidden');
-                resultsSection.scrollIntoView({ behavior: 'smooth' });
-                resetUI();
-            } else if (data.status === 'failed') {
-                alert(`Error during processing: ${data.error}`);
-                resetUI();
-            } else {
-                // Keep polling
-                setTimeout(() => pollStatus(jobId), 1500);
-            }
-        } catch (err) {
-            console.error(err);
-            resetUI();
-        }
-    }
-
-    function resetUI() {
-        submitBtn.disabled = false;
-        loadingDiv.classList.add('hidden');
+    async function poll(id) {
+        let res = await fetch(`/status/${id}`);
+        let data = await res.json();
+        if (data.status === 'completed') {
+            origVid.src = data.original_video_url;
+            procVid.src = data.processed_video_url;
+            results.classList.remove('hidden');
+            loading.classList.add('hidden');
+            results.scrollIntoView({ behavior: 'smooth' });
+        } else if (data.status === 'failed') {
+            alert('Processing failed: ' + data.error);
+            loading.classList.add('hidden');
+        } else { setTimeout(() => poll(id), 1500); }
     }
 });
