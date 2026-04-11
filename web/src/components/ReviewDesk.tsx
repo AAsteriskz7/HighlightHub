@@ -20,9 +20,10 @@ export type ReviewDeskProps = {
   processingTimeSec?: number;
   onExport?: () => void;
   onHome?: () => void;
+  onManual?: () => void;
 };
 
-export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHome }: ReviewDeskProps) {
+export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHome, onManual }: ReviewDeskProps) {
   const ref169 = useRef<HTMLVideoElement>(null);
   const ref916 = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState(0);
@@ -281,6 +282,14 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                     />
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  className={styles.manualBtn}
+                  onClick={() => onManual?.()}
+                >
+                  Manual Adjust
+                </button>
 
                 <button
                   type="button"

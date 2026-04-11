@@ -235,6 +235,11 @@ export default function Home() {
     }, holdMs);
   }, []);
 
+  const handleManualAdjust = useCallback(() => {
+    setIsCompleted(false);
+    setIsProcessing(false);
+  }, []);
+
   const handleReturnHome = useCallback(() => {
     setSelectedClip(null);
     setIsCompleted(false);
@@ -288,6 +293,7 @@ export default function Home() {
                   processingTimeSec={processingTimeSec ?? undefined}
                   onExport={handleReturnHome}
                   onHome={handleReturnHome}
+                  onManual={handleManualAdjust}
                 />
               </div>
             ) : (

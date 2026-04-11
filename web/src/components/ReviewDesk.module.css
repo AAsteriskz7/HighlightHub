@@ -470,6 +470,27 @@
 .exportBtn:hover { filter: brightness(1.1); }
 .exportBtn:active { transform: scale(0.98); }
 
+.manualBtn {
+  flex-shrink: 0;
+  padding: var(--ui-pad-sm) var(--ui-pad-lg);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: var(--glass-bg-inner);
+  border: 1px solid var(--glass-border-inner);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manualBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .placeholder {
   display: flex;
   align-items: center;
