@@ -437,6 +437,10 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
         (OUTPUT_WIDTH, OUTPUT_HEIGHT),
     )
 
+    if not out.isOpened():
+        logger.error(f"Failed to open VideoWriter for {temp_vid}")
+        raise RuntimeError("Could not initialize video writer. Check permissions and disk space.")
+
     cap = cv2.VideoCapture(input_path)
     frames_written = 0
 
@@ -477,7 +481,7 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
 
     logger.info(f"Rendered {frames_written} frames to temp file.")
 
-    # ── Merge audio via FFmpeg (-c:v copy = no re-encode, ~10× faster) ──
+    # ── Merge audio via FFmpeg (-c:v libx264 = re-encode for browser compatibility) ──
     if progress_callback:
         progress_callback(95, "merging audio")
 
@@ -486,10 +490,15 @@ def process_video(input_path, output_path, progress_callback=None, user_keyframe
             FFMPEG_BIN, "-y",
             "-i", temp_vid,       # Input 1: silent cropped video
             "-i", input_path,     # Input 2: original (for audio)
-            "-c:v", "copy",       # Copy video stream — no re-encode
+            "-c:v", "libx264",    # RE-ENCODE to H.264 for browser compatibility
+            "-pix_fmt", "yuv420p", # Essential for Safari/Quicktime/Web compatibility
+            "-profile:v", "main",
+            "-level", "4.0",
+            "-crf", "18",         # High quality
+            "-preset", "veryfast",
             "-c:a", "aac",
             "-map", "0:v:0",      # Video from input 1
-            "-map", "1:a:0?",     # Audio from input 2 (? = optional, won't fail if no audio)
+            "-map", "1:a:0?",     # Audio from input 2 (? = optional)
             "-shortest",
             "-movflags", "+faststart",
             output_path,

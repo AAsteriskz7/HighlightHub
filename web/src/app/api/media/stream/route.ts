@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
         headers: { "Content-Range": `bytes */${size}` },
       });
     }
-    let start = match[1] ? parseInt(match[1], 10) : 0;
+    const start = match[1] ? parseInt(match[1], 10) : 0;
     let end = match[2] ? parseInt(match[2], 10) : size - 1;
     if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= size) {
       return new NextResponse(null, {

@@ -5,22 +5,7 @@ import { LinearProgress } from "@/components/ui/LinearProgress";
 import { PanelGlass } from "@/components/ui/PanelGlass";
 import styles from "./TelemetryPill.module.css";
 
-const READOUT_MESSAGES = [
-  "Extracting frame data...",
-  "Detecting subject vector...",
-  "Applying 9:16 crop window...",
-  "Finalizing render...",
-] as const;
 
-const DURATION_MS = 8000;
-const MESSAGE_INTERVAL_MS = 2000;
-
-function formatEta(secondsRemaining: number): string {
-  const s = Math.max(0, Math.min(5999, Math.ceil(secondsRemaining)));
-  const mm = Math.floor(s / 60);
-  const ss = s % 60;
-  return `ETA: ${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-}
 
 export type TelemetryPillProps = {
   active: boolean;
@@ -55,9 +40,9 @@ export function TelemetryPill({
 
   useEffect(() => {
     if (!active) {
-      setSlideVisible(false);
+      const resetTimer = requestAnimationFrame(() => setSlideVisible(false));
       completeFiredRef.current = false;
-      return;
+      return () => cancelAnimationFrame(resetTimer);
     }
     const slideTimer = requestAnimationFrame(() => setSlideVisible(true));
     return () => cancelAnimationFrame(slideTimer);

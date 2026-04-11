@@ -180,6 +180,7 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           preload="auto"
                           onLoadedMetadata={onMeta169}
                           onTimeUpdate={onTime169}
+                          onError={(e) => console.error("Raw Broadcast Playback Error:", (e.target as HTMLVideoElement).error)}
                         />
                       </div>
                     </div>
@@ -199,6 +200,7 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                           muted
                           playsInline
                           preload="auto"
+                          onError={(e) => console.error("Social Cut Playback Error:", (e.target as HTMLVideoElement).error)}
                         />
                       </div>
                     </div>

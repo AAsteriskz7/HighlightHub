@@ -1,10 +1,13 @@
-import os, uuid, logging
+import os, uuid, logging, mimetypes
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pipeline import process_video
+
+# Ensure .mp4 is recognized as a video format (essential on some Windows systems)
+mimetypes.add_type("video/mp4", ".mp4")
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("uvicorn.error")
@@ -71,7 +74,13 @@ async def convert_video(request: ConvertRequest, background_tasks: BackgroundTas
             content={"error": f"File not found: {request.input_path}"},
         )
 
-    job_id = str(uuid.uuid4())
+    # Use the filename (without extension) as a stable ID for overwriting
+    # OR Use the provided UUID if we want to allow multiples, but user requested overwrites.
+    input_filename = os.path.basename(raw_path)
+    name_no_ext = os.path.splitext(input_filename)[0]
+    # Clean up name for use as a path
+    job_id = "".join([c if c.isalnum() or c in "-_" else "_" for c in name_no_ext])
+    
     ext = os.path.splitext(raw_path)[1]
     proc_path = f"videos/processed/{job_id}{ext}"
 
@@ -99,6 +108,20 @@ async def list_processed():
     proc_dir = "videos/processed"
     if not os.path.isdir(proc_dir):
         return []
+    
+    # Pre-scan raw folders to build a lookup map of sanitized names
+    raw_lookup = {}
+    def normalize_name(n):
+        # Sanitize name to match the job_id logic
+        name_no_ext = os.path.splitext(n)[0]
+        return "".join([c if c.isalnum() or c in "-_" else "_" for c in name_no_ext]).lower()
+
+    for folder in ["BasketballVids", "FootballVids"]:
+        if os.path.exists(folder):
+            for f in os.listdir(folder):
+                if f.lower().endswith((".mp4", ".mov", ".avi", ".mkv")):
+                    raw_lookup[normalize_name(f)] = (folder, f)
+
     results = []
     for fname in os.listdir(proc_dir):
         fpath = os.path.join(proc_dir, fname)
@@ -108,9 +131,20 @@ async def list_processed():
         if ext not in (".mp4", ".mov", ".mkv", ".avi", ".webm"):
             continue
         stat = os.stat(fpath)
+        
+        # Try to find the original raw video for side-by-side comparison
+        # The fname here is already the sanitized job_id + extension
+        lookup_key = os.path.splitext(fname)[0].replace("_9x16", "").lower()
+        raw_url = None
+        
+        if lookup_key in raw_lookup:
+            folder, original_name = raw_lookup[lookup_key]
+            raw_url = f"/api/media/stream?folder={folder}&file={original_name}"
+        
         results.append({
             "filename": fname,
             "url": f"/videos/processed/{fname}",
+            "raw_url": raw_url,
             "size_mb": round(stat.st_size / (1024 * 1024), 1),
             "created": stat.st_mtime,
         })

@@ -34,7 +34,7 @@ export default function Home() {
   const [progress, setProgress] = useState<number>(0);
   const [processedVideoUrl, setProcessedVideoUrl] = useState<string | null>(null);
   const [processingTimeSec, setProcessingTimeSec] = useState<number | null>(null);
-  const [processedVideos, setProcessedVideos] = useState<{filename: string, url: string, size_mb: number, created: number}[]>([]);
+  const [processedVideos, setProcessedVideos] = useState<{filename: string, url: string, raw_url?: string | null, size_mb: number, created: number}[]>([]);
 
   const focusExitTimerRef = useRef<number | null>(null);
   const pipelineEstimateTimerRef = useRef<number | null>(null);
@@ -42,7 +42,7 @@ export default function Home() {
 
   const BACKEND_URL = "http://localhost:8000";
 
-  // Fetch processed videos gallery on mount and after completion
+  // Fetch processed videos gallery on mount and periodically
   useEffect(() => {
     const fetchProcessed = async () => {
       try {
@@ -50,7 +50,12 @@ export default function Home() {
         if (res.ok) setProcessedVideos(await res.json());
       } catch { /* backend may be offline */ }
     };
+    
     fetchProcessed();
+    
+    // Auto-refresh gallery every 10 seconds so you see progress while away
+    const interval = setInterval(fetchProcessed, 10000);
+    return () => clearInterval(interval);
   }, [isCompleted]);
 
   useEffect(() => {
@@ -403,7 +408,25 @@ export default function Home() {
               <h2 className={styles.galleryTitle}>Processed Highlights</h2>
               <div className={styles.galleryGrid}>
                 {processedVideos.map((v) => (
-                  <div key={v.filename} className={`panel-glass-inner ${styles.galleryCard}`}>
+                  <div 
+                    key={v.filename} 
+                    className={`panel-glass-inner ${styles.galleryCard}`}
+                    onClick={() => {
+                      // Open this processed video in the review desk
+                      const videoUrl = `${BACKEND_URL}${v.url}`;
+                      // Use the raw_url if available, fallback to the processed one
+                      const rawUrl = v.raw_url ? v.raw_url : videoUrl;
+                      
+                      setProcessedVideoUrl(videoUrl);
+                      setSelectedClip({
+                        filename: v.filename,
+                        sourceId: "Processed",
+                        streamUrl: rawUrl 
+                      });
+                      setIsCompleted(true);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <video
                       className={styles.galleryVideo}
                       src={`${BACKEND_URL}${v.url}`}

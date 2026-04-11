@@ -32,13 +32,14 @@ export function TelemetryHud({ active }: TelemetryHudProps) {
   const logContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMounted(true);
+    const timer = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(timer);
   }, []);
 
   useEffect(() => {
     if (!active) {
-      setLogs([]);
-      return;
+      const resetTimer = requestAnimationFrame(() => setLogs([]));
+      return () => cancelAnimationFrame(resetTimer);
     }
 
     const logInterval = setInterval(() => {
