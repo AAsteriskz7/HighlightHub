@@ -46,19 +46,49 @@ def process_video(input_path, output_path):
 
     temp_vid = os.path.join("videos", f"tmp_{uuid.uuid4().hex}.mp4")
     out = cv2.VideoWriter(temp_vid, cv2.VideoWriter_fourcc(*'mp4v'), fps, (target_width, target_height))
+    if not out.isOpened():
+        raise Exception(f"VideoWriter failed to open for {temp_vid}")
+
     cap = cv2.VideoCapture(input_path)
+    frames_written = 0
     for idx, sx in enumerate(smoothed):
         ret, frame = cap.read()
-        if not ret: break
-        l = max(0, min(sx - target_width//2, frame.shape[1] - target_width))
-        cropped = frame[:, l:l+target_width]
-        if cropped.shape[1] != target_width: cropped = cv2.resize(cropped, (target_width, target_height))
-        out.write(cropped)
-    cap.release(); out.release()
+        if not ret or frame is None:
+            break
+        try:
+            fh, fw = frame.shape[:2]
+            # Clamp target_width to actual frame width (handles weird edge frames)
+            tw = min(target_width, fw)
+            l = max(0, min(sx - tw // 2, fw - tw))
+            cropped = frame[:, l:l + tw]
+            # Force-resize to exact target dims so VideoWriter never gets a surprise
+            if cropped.shape[1] != target_width or cropped.shape[0] != target_height:
+                cropped = cv2.resize(cropped, (target_width, target_height))
+            out.write(cropped)
+            frames_written += 1
+        except Exception:
+            # Skip any single bad frame rather than crashing the whole job
+            continue
+    cap.release()
+    out.release()
 
-    orig = VideoFileClip(input_path); crop = VideoFileClip(temp_vid)
-    final = crop.with_audio(orig.audio) if orig.audio else crop
-    final.write_videofile(output_path, codec="libx264", audio_codec="aac", logger=None)
-    final.close(); crop.close(); orig.close()
-    time.sleep(0.5)
-    if os.path.exists(temp_vid): os.remove(temp_vid)
+    if frames_written == 0:
+        if os.path.exists(temp_vid): os.remove(temp_vid)
+        raise Exception("No frames were written during cropping.")
+
+    # Merge audio
+    orig, crop_clip, final = None, None, None
+    try:
+        orig = VideoFileClip(input_path)
+        crop_clip = VideoFileClip(temp_vid)
+        final = crop_clip.with_audio(orig.audio) if orig.audio else crop_clip
+        final.write_videofile(output_path, codec="libx264", audio_codec="aac", logger=None)
+    finally:
+        for c in [final, crop_clip, orig]:
+            try:
+                if c: c.close()
+            except Exception:
+                pass
+        time.sleep(0.5)
+        if os.path.exists(temp_vid):
+            os.remove(temp_vid)
