@@ -91,3 +91,28 @@ async def get_status(job_id: str):
     if job is None:
         return JSONResponse(status_code=404, content={"error": "Job not found"})
     return job
+
+
+@app.get("/processed")
+async def list_processed():
+    """List all processed videos in the output directory."""
+    proc_dir = "videos/processed"
+    if not os.path.isdir(proc_dir):
+        return []
+    results = []
+    for fname in os.listdir(proc_dir):
+        fpath = os.path.join(proc_dir, fname)
+        if not os.path.isfile(fpath):
+            continue
+        ext = os.path.splitext(fname)[1].lower()
+        if ext not in (".mp4", ".mov", ".mkv", ".avi", ".webm"):
+            continue
+        stat = os.stat(fpath)
+        results.append({
+            "filename": fname,
+            "url": f"/videos/processed/{fname}",
+            "size_mb": round(stat.st_size / (1024 * 1024), 1),
+            "created": stat.st_mtime,
+        })
+    results.sort(key=lambda x: x["created"], reverse=True)
+    return results
