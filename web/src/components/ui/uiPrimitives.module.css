@@ -285,6 +285,7 @@
   gap: var(--ui-gap-md);
   min-height: var(--ui-dock-row-height);
   padding: var(--ui-pad-sm) var(--ui-pad-sm) var(--ui-pad-sm) var(--ui-pad-lg);
+  margin-bottom: 1.5rem;
   box-sizing: border-box;
   border-radius: var(--radius-md);
   background-color: var(--glass-bg);
