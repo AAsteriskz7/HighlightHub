@@ -295,7 +295,7 @@ export function ReviewDesk({ videoSrc, rawSrc, processingTimeSec, onExport, onHo
                   className={styles.exportBtn}
                   onClick={() => onExport?.()}
                 >
-                  Export to Social
+                  Save to Gallery
                 </button>
               </div>
             </div>
