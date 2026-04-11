@@ -1,0 +1,388 @@
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  margin-inline: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+}
+
+.outerShell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 0;
+  padding: var(--ui-pad-lg);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+.innerStack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: 0;
+}
+
+.contentTrack {
+  /*
+   * Shared video height. Do not use container queries on an ancestor that also
+   * uses max-content / shrink-to-fit — that circular sizing collapses layout
+   * (paper-thin glass strips). Cap height from viewport instead.
+   */
+  --review-video-h: min(
+    44vh,
+    32rem,
+    max(
+      5rem,
+      calc((100dvw - var(--layout-center-gap) - 5rem) / (16 / 9 + 9 / 16))
+    )
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  min-height: 0;
+}
+
+.sizingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-center-gap);
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+}
+
+.videoRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: var(--layout-center-gap);
+  max-width: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.video169,
+.video916 {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 100%;
+}
+
+.videoFrame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-sm);
+  padding: var(--ui-pad-md);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: min-content;
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-pad-sm);
+  flex-shrink: 0;
+}
+
+.columnTitle {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-pad-md);
+  flex-shrink: 0;
+}
+
+.toggleLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.switch {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.switch:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--glass-border));
+}
+
+.switchOn {
+  background: color-mix(in srgb, var(--accent-primary) 32%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--glass-border));
+}
+
+.switchKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.5rem - 8px);
+  height: calc(1.5rem - 8px);
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.switchOn .switchKnob {
+  transform: translateX(1.2rem);
+  background: var(--accent-primary);
+}
+
+.videoShell {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--review-video-h);
+  min-height: var(--review-video-h);
+  max-height: var(--review-video-h);
+  width: auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-inset);
+  border: 1px solid color-mix(in srgb, var(--glass-border) 80%, transparent);
+}
+
+.video169 .videoShell {
+  aspect-ratio: 16 / 9;
+}
+
+.video916 .videoShell {
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--bg-inset);
+}
+
+.cropOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cropWindow {
+  position: absolute;
+  top: 6%;
+  left: 3%;
+  height: 88%;
+  aspect-ratio: 9 / 16;
+  width: auto;
+  max-height: 100%;
+  border: 2px solid var(--accent-primary);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  animation: cropTrackSlide 5s ease-in-out infinite alternate;
+}
+
+@keyframes cropTrackSlide {
+  0% {
+    left: 3%;
+  }
+  100% {
+    left: 58%;
+  }
+}
+
+.deck {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-pad-lg);
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--ui-pad-md) var(--ui-pad-lg);
+  border-radius: var(--radius-md);
+}
+
+.playBtn {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.playBtn:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--glass-border));
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  color: var(--text-primary);
+}
+
+.playBtn:active {
+  transform: scale(0.96);
+}
+
+.timelineWrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding-block: var(--ui-pad-sm);
+  --range-pct: 0%;
+}
+
+.range {
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.range:focus {
+  outline: none;
+}
+
+.range:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-primary) 55%, transparent);
+  outline-offset: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  background: linear-gradient(
+    to right,
+    var(--accent-primary) 0,
+    var(--accent-primary) var(--range-pct),
+    var(--glass-bg) var(--range-pct),
+    var(--glass-bg) 100%
+  );
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 1px solid var(--text-inverse);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.range:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+}
+
+.range::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+}
+
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 1px solid var(--text-inverse);
+}
+
+.exportBtn {
+  flex-shrink: 0;
+  padding: var(--ui-pad-sm) var(--ui-pad-lg);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-inverse);
+  background: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--text-inverse) 18%, transparent);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    filter 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.exportBtn:hover {
+  filter: brightness(1.06);
+}
+
+.exportBtn:active {
+  transform: scale(0.98);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 10rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .videoRow {
+    flex-direction: column;
+    align-items: center;
+  }
+}

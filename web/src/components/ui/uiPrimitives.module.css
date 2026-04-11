@@ -1,0 +1,357 @@
+.sidebarContainer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: var(--ui-pad-lg);
+  gap: var(--layout-sidebar-inner-gap);
+  overflow: visible;
+}
+
+.videoThumb {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.videoThumb:hover {
+  z-index: 3;
+}
+
+.videoThumbSurface {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  border: var(--ui-border-hairline) solid var(--thumb-outline);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--text-primary) 14%, var(--bg-base)) 0%,
+    color-mix(in srgb, var(--bg-glow-1) 35%, var(--bg-base)) 45%,
+    var(--bg-base) 100%
+  );
+  transform-origin: center center;
+  transition: transform var(--media-thumb-duration) var(--media-thumb-ease);
+}
+
+.videoThumbMedia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  background: transparent;
+}
+
+.videoThumb:hover .videoThumbSurface {
+  transform: scale(1.05) rotate(2deg);
+}
+
+.videoThumbDragging .videoThumbSurface {
+  opacity: 0.42;
+  transform: none;
+}
+
+.videoThumbDragging:hover .videoThumbSurface {
+  transform: none;
+}
+
+.videoThumbTooltipFloat {
+  position: fixed;
+  z-index: var(--tooltip-float-z);
+  padding: var(--ui-pad-md) var(--ui-pad-lg);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  max-width: min(22rem, calc(100vw - 2rem));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  background: var(--tooltip-float-bg);
+  border: var(--ui-border-hairline) solid var(--tooltip-float-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  transform: translate(
+    calc(-50% + var(--video-thumb-tooltip-shift-x)),
+    calc(-100% - var(--tooltip-float-gap))
+  );
+  will-change: transform, left, top;
+}
+
+.videoThumbTooltipFloatBelow {
+  transform: translate(
+    calc(-50% + var(--video-thumb-tooltip-shift-x)),
+    var(--tooltip-float-gap)
+  );
+}
+
+.gridBtn,
+.gridBtnActive {
+  width: var(--ui-aspect-btn);
+  height: var(--ui-aspect-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  line-height: 1;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gridBtn:active,
+.gridBtnActive:active {
+  transform: scale(0.95);
+}
+
+.gridBtn {
+  color: var(--text-muted);
+  background-color: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  border: var(--ui-border-hairline) solid transparent;
+}
+
+.gridBtnActive {
+  color: var(--text-primary);
+  background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border: var(--ui-border-emphasis) solid var(--accent-primary);
+}
+
+.gridBtnTile,
+.gridBtnTileActive {
+  width: 100%;
+  min-height: var(--ui-aspect-btn);
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  line-height: 1.25;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  padding: var(--ui-pad-sm);
+  text-align: center;
+  text-wrap: balance;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gridBtnTile:active,
+.gridBtnTileActive:active {
+  transform: scale(0.95);
+}
+
+.gridBtnTile {
+  color: var(--text-muted);
+  background-color: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  border: var(--ui-border-hairline) solid transparent;
+}
+
+.gridBtnTileActive {
+  color: var(--text-primary);
+  background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border: var(--ui-border-emphasis) solid var(--accent-primary);
+}
+
+.accordionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-gap-md);
+  width: 100%;
+  padding: var(--ui-pad-md) 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-bottom: var(--ui-border-hairline) solid var(--ui-row-divider);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: default;
+  text-align: left;
+}
+
+.accordionRow:hover {
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.dropPill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-dock-row-height);
+  padding: var(--ui-pad-md) var(--ui-pad-lg);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  border: var(--ui-border-hairline) dashed var(--drop-zone-dash);
+  color: var(--text-muted);
+  transition:
+    background-color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-style 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.dropPillDragIntent {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.dropPillDragIntent .plusIcon {
+  transform: scale(1.2);
+  color: color-mix(in srgb, var(--accent-primary) 72%, var(--text-muted));
+}
+
+.dropPillDragOver {
+  background-color: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.dropPillLoaded {
+  justify-content: flex-start;
+  gap: var(--ui-pad-sm);
+  padding-left: var(--ui-pad-lg);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--glass-border));
+  background-color: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+  color: var(--text-primary);
+}
+
+.dropPillLoadedInner {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-pad-md);
+  min-width: 0;
+  flex: 1;
+}
+
+.dropPillStatusDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.dropPillFileName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plusIcon {
+  display: block;
+  transform: scale(1);
+  transition:
+    transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1),
+    color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.linearProgressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  overflow: hidden;
+}
+
+.linearProgressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-primary);
+}
+
+.actionPill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-gap-md);
+  min-height: var(--ui-dock-row-height);
+  padding: var(--ui-pad-sm) var(--ui-pad-sm) var(--ui-pad-sm) var(--ui-pad-lg);
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background-color: var(--glass-bg);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  transition:
+    opacity 0.35s ease,
+    filter 0.35s ease;
+}
+
+.actionPillDisabled {
+  opacity: 0.3;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+.actionLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding-left: var(--ui-gap-sm);
+}
+
+.actionSquare {
+  width: var(--ui-action-square);
+  height: var(--ui-action-square);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-primary);
+  color: var(--text-inverse);
+  cursor: default;
+  opacity: 1;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.actionSquare:disabled {
+  cursor: default;
+  filter: grayscale(0.3);
+}
+
+.actionSquare:not(:disabled):hover {
+  filter: brightness(1.04);
+}
+
+.actionSquareReady {
+  animation: pulse-subtle 2.2s ease-in-out infinite;
+}
+
+@keyframes pulse-subtle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.actionSquareIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

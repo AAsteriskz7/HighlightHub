@@ -1,0 +1,64 @@
+.anchor {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, var(--layout-shell-margin));
+  z-index: 80;
+  width: min(var(--layout-dock-width), calc(100vw - 2 * var(--layout-shell-margin)));
+  max-width: 100%;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-md);
+  padding: var(--ui-pad-md) var(--ui-pad-lg);
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(120%);
+  border-color: color-mix(in srgb, var(--accent-primary) 20%, var(--glass-border));
+  transition:
+    transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.45s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.45s ease;
+}
+
+.shellVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.progressSlot {
+  flex-shrink: 0;
+}
+
+.metaRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-gap-md);
+  min-width: 0;
+}
+
+.readout {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  min-height: 2.5em;
+}
+
+.etaMeta {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,241 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-sm);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--media-thumb-bleed);
+  box-sizing: border-box;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 14%, transparent)
+    transparent;
+}
+
+.root::-webkit-scrollbar {
+  width: 3px;
+}
+
+.root::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.root::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.root::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-primary) 20%, transparent);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-pad-sm);
+  padding: var(--media-thumb-bleed);
+  color: var(--text-muted);
+}
+
+.spinner {
+  animation: mediaSpin 0.85s linear infinite;
+}
+
+@keyframes mediaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  padding: var(--ui-pad-sm) var(--media-thumb-bleed);
+}
+
+.folderBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-sm);
+}
+
+.folderToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-pad-sm);
+  width: 100%;
+  margin: 0;
+  padding: var(--ui-pad-sm) var(--ui-pad-md);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.folderToggle:hover {
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--glass-border));
+}
+
+.folderToggleIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.folderGlyph {
+  flex-shrink: 0;
+  color: var(--accent-primary);
+  opacity: 0.9;
+}
+
+.folderName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderCount {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.videoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--layout-media-grid-gap);
+  padding: 0 0 var(--ui-pad-xs);
+}
+
+.addFolderWrap {
+  flex-shrink: 0;
+  margin-top: var(--ui-pad-sm);
+  padding-top: var(--ui-pad-sm);
+  border-top: var(--ui-border-hairline) solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-sm);
+}
+
+.addFolderBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-pad-sm);
+  width: 100%;
+  margin: 0;
+  padding: var(--ui-pad-md) var(--ui-pad-lg);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  border: var(--ui-border-hairline) solid
+    color-mix(in srgb, var(--accent-primary) 45%, var(--glass-border));
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.addFolderBtn:hover {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 65%, var(--glass-border));
+}
+
+.addFolderForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-pad-sm);
+}
+
+.addFolderInput {
+  width: 100%;
+  margin: 0;
+  padding: var(--ui-pad-sm) var(--ui-pad-md);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border: var(--ui-border-hairline) solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.addFolderInput:focus {
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--glass-border));
+}
+
+.addFolderActions {
+  display: flex;
+  gap: var(--ui-pad-sm);
+}
+
+.addFolderActions button {
+  flex: 1;
+  margin: 0;
+  padding: var(--ui-pad-sm) var(--ui-pad-md);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: var(--ui-border-hairline) solid var(--glass-border);
+}
+
+.addFolderSubmit {
+  color: var(--text-inverse);
+  background: color-mix(in srgb, var(--accent-primary) 85%, var(--text-inverse));
+  border-color: color-mix(in srgb, var(--accent-primary) 70%, transparent);
+}
+
+.addFolderSubmit:hover {
+  filter: brightness(1.06);
+}
+
+.addFolderCancel {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.addFolderCancel:hover {
+  color: var(--text-primary);
+}
+
+.addFolderError {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in srgb, #f66 70%, var(--text-primary));
+}
+
+.emptyFolder {
+  margin: 0;
+  padding: 0 var(--ui-pad-md) var(--ui-pad-sm);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
