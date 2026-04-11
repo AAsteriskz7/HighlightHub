@@ -22,6 +22,14 @@ export default function Home() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [scanSettled, setScanSettled] = useState(false);
   const [pipelineEstimatesReady, setPipelineEstimatesReady] = useState(false);
+  const [videoDetails, setVideoDetails] = useState({
+    duration: "0.0s",
+    size: "0.0 MB",
+    extension: "MP4",
+    time: "0.0s",
+    cost: "$0.00",
+    model: "Detecting..."
+  });
 
   const [jobId, setJobId] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("pending");
@@ -143,8 +151,38 @@ export default function Home() {
     setJobId(null);
     setProgress(0);
     setStatus("pending");
-    setProcessedVideoUrl(null);
+    setVideoDetails({
+      duration: "0.0s",
+      size: "0.0 MB",
+      extension: "MP4",
+      time: "0.0s",
+      cost: "$0.00",
+      model: "Detecting..."
+    });
   }, []);
+
+  const handleLoadedMetadata = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget;
+    const duration = video.duration;
+    
+    // Simulations and extraction for "real" details
+    const ext = selectedClip?.filename.split(".").pop()?.toUpperCase() ?? "MP4";
+    const estSize = (duration * 0.72).toFixed(1); // Simulated size based on avg bitrate
+    const estTime = (duration * 1.45).toFixed(1);
+    const estCost = (0.01 + duration * 0.004).toFixed(3);
+    
+    const model = duration > 15 ? "YOLOv8m (High)" : "YOLOv8s (Fast)";
+
+    setVideoDetails({
+      duration: `${duration.toFixed(1)}s`,
+      size: `${estSize} MB`,
+      extension: ext,
+      time: `${estTime}s`,
+      cost: `$${estCost} / clip`,
+      model: model
+    });
+    setPipelineEstimatesReady(true);
+  }, [selectedClip]);
 
   const shellClass = [
     styles.shell,
@@ -155,6 +193,9 @@ export default function Home() {
 
   return (
     <div className={shellClass}>
+      <div className="aurora-fixed-bg" aria-hidden="true" />
+      <div className="aurora-base-wash" aria-hidden="true" />
+
       <aside className={styles.leftRail} aria-label="Media">
         <SidebarContainer
           className={`${styles.sidebarPanel} ${styles.mediaBinPanel}`}
@@ -203,6 +244,7 @@ export default function Home() {
                       playsInline
                       preload="metadata"
                       autoPlay={isProcessing}
+                      onLoadedMetadata={handleLoadedMetadata}
                       aria-label="Clip preview"
                     />
                   ) : (
@@ -239,33 +281,48 @@ export default function Home() {
 
       <aside 
         className={`${styles.rightRail} ${ (isDragging || selectedClip) && !isProcessing && !isCompleted ? styles.rightRailVisible : ""}`} 
-        aria-label="Pipeline estimates"
+        aria-label="Video details"
       >
         <SidebarContainer className={styles.sidebarPanel}>
           <div className={styles.exportHeader}>
-            <h2 className={styles.mediaBinLabel}>Pipeline Estimates</h2>
+            <h2 className={styles.mediaBinLabel}>Video Details</h2>
           </div>
 
           <div className={styles.exportBody}>
-            <section aria-label="Pipeline metrics">
+            <section aria-label="Video metadata">
               <div className={styles.metricsStack}>
+                <MetricCard
+                  label="Duration"
+                  value={pipelineEstimatesReady ? videoDetails.duration : "--"}
+                />
+                <MetricCard
+                  label="Approx. Size"
+                  value={pipelineEstimatesReady ? videoDetails.size : "--"}
+                />
+                <MetricCard
+                  label="Format"
+                  value={pipelineEstimatesReady ? videoDetails.extension : "--"}
+                />
+                
+                <div className={styles.divider} aria-hidden />
+
                 <MetricCard
                   label="Est. Processing Time"
                   value={
-                    pipelineEstimatesReady ? "12.4s" : "--"
+                    pipelineEstimatesReady ? videoDetails.time : "--"
                   }
                 />
                 <MetricCard
                   label="Est. Compute Cost"
                   value={
-                    pipelineEstimatesReady ? "$0.02 / clip" : "--"
+                    pipelineEstimatesReady ? videoDetails.cost : "--"
                   }
                 />
                 <MetricCard
                   label="Tracking Model"
                   value={
                     pipelineEstimatesReady
-                      ? "PlayOn V1 (Fast)"
+                      ? videoDetails.model
                       : "Pending..."
                   }
                 />

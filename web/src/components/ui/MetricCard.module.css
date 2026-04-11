@@ -6,6 +6,8 @@
   border-radius: var(--radius-sm);
   background: var(--glass-bg-inner);
   border: var(--ui-border-hairline) solid var(--glass-border-inner);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
 }
 
 .label {
