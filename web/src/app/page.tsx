@@ -42,21 +42,21 @@ export default function Home() {
 
   const BACKEND_URL = "http://localhost:8000";
 
+  const fetchProcessed = useCallback(async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/processed`);
+      if (res.ok) setProcessedVideos(await res.json());
+    } catch { /* backend may be offline */ }
+  }, [BACKEND_URL]);
+
   // Fetch processed videos gallery on mount and periodically
   useEffect(() => {
-    const fetchProcessed = async () => {
-      try {
-        const res = await fetch(`${BACKEND_URL}/processed`);
-        if (res.ok) setProcessedVideos(await res.json());
-      } catch { /* backend may be offline */ }
-    };
-    
     fetchProcessed();
     
-    // Auto-refresh gallery every 10 seconds so you see progress while away
-    const interval = setInterval(fetchProcessed, 10000);
+    // Auto-refresh gallery every 30 seconds so you see progress while away
+    const interval = setInterval(fetchProcessed, 30000);
     return () => clearInterval(interval);
-  }, [isCompleted]);
+  }, [fetchProcessed]);
 
   useEffect(() => {
     if (selectedClip && !isProcessing && !isCompleted) {
@@ -92,6 +92,10 @@ export default function Home() {
         if (data.status === "completed") {
           setProcessedVideoUrl(`${BACKEND_URL}${data.output_path || ""}`);
           if (data.processing_time_s != null) setProcessingTimeSec(data.processing_time_s);
+          
+          // Refresh gallery immediately so it's ready when the user returns
+          void fetchProcessed();
+
           // Wait a bit before showing the completion screen to allow the UI scanner to settle
           setTimeout(() => {
             setIsProcessing(false);
@@ -282,9 +286,7 @@ export default function Home() {
                   videoSrc={processedVideoUrl || selectedClip.streamUrl}
                   rawSrc={selectedClip.streamUrl}
                   processingTimeSec={processingTimeSec ?? undefined}
-                  onExport={() => {
-                    /* wire to export / GoFan when API exists */
-                  }}
+                  onExport={handleReturnHome}
                   onHome={handleReturnHome}
                 />
               </div>
