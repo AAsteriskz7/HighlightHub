@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(python -c \"from moviepy.config import FFMPEG_BINARY; print\\(FFMPEG_BINARY\\)\")",
-      "Bash(python -c \"import moviepy; print\\(moviepy.__file__\\)\")"
-    ]
-  }
-}

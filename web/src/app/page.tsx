@@ -500,7 +500,7 @@ export default function Home() {
                   label="Tracking Model"
                   value={
                     pipelineEstimatesReady
-                      ? "PlayOn V1 (Fast)"
+                      ? "HighlightHub V1 (Fast)"
                       : "Pending..."
                   }
                 />
